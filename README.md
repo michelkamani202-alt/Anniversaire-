@@ -1,0 +1,86 @@
+# Surprise d'anniversaire 🎁
+
+Une page web qui transforme un lien en surprise animée : confettis, ballons, feux d'artifice, gâteau, vœux et musique. Tout est personnalisable depuis un formulaire, sans écrire de code.
+
+HTML, CSS et JavaScript, sans bibliothèque externe et sans serveur applicatif.
+
+| Accueil | La surprise | Personnalisation |
+|---|---|---|
+| <img src="capture-accueil.jpg" width="240" alt="Carte cadeau avec le bouton d'ouverture"> | <img src="capture-surprise.jpg" width="240" alt="Titre Joyeux Anniversaire, gâteau et message de vœux"> | <img src="capture-formulaire.jpg" width="240" alt="Formulaire en étapes avec aperçu en direct"> |
+
+## Fonctionnalités
+
+- **Animations** : confettis, paillettes, ballons qu'on peut éclater, feux d'artifice, titre animé.
+- **Gâteau** : bougies selon l'âge (30 au maximum) ou en chiffres, à souffler au bouton ou au micro.
+- **Messages** : 9 relations, 4 tons, français ou anglais, ou vos propres textes.
+- **3 styles** : élégant et chic, coloré et fun, romantique et doux.
+- **Souvenirs** : jusqu'à 5 photos avec portrait et galerie, musique personnelle.
+- **Partage** : lien personnalisé, fichier complet, image d'aperçu pour WhatsApp, bouton « merci ».
+- **Compte à rebours** avant l'ouverture.
+- **Formulaire en 4 étapes** avec aperçu en direct.
+- **Application installable**, utilisable hors connexion après une première visite.
+
+## Mettre en ligne avec GitHub Pages
+
+1. Créez un dépôt public, par exemple `anniversaire`.
+2. Ajoutez **tous les fichiers** de ce dossier à la racine du dépôt.
+3. Ouvrez **Settings → Pages**, choisissez la branche `main` et le dossier racine, puis enregistrez.
+4. Après quelques minutes, le site est disponible à une adresse de la forme `https://michelkamani202-alt.github.io/anniversaire/`.
+
+## Utilisation
+
+1. Ouvrez le site et touchez **Personnaliser la surprise**.
+2. Suivez les étapes : personne, décor, options, partage.
+3. Choisissez le mode d'envoi :
+
+| Mode | Contenu | À faire |
+|---|---|---|
+| **Créer le lien** | Réglages seuls | Envoyer le lien |
+| **Fichier complet** | Réglages, photos et musique | Ajouter `surprise-prenom.html` au dépôt, puis envoyer son adresse |
+| **Image d'aperçu** | Vignette WhatsApp (avec le fichier complet) | Ajouter `apercu-prenom.jpg` au même dossier |
+
+## Installer l'application
+
+- **Android (Chrome)** : bouton « Installer l'application » s'il apparaît, ou menu du navigateur → « Installer l'application ».
+- **iPhone (Safari)** : Partager → « Sur l'écran d'accueil ».
+
+Hors connexion, les pages déjà visitées restent disponibles. L'envoi d'un lien et WhatsApp demandent une connexion.
+
+## Réglages dans le code
+
+Dans `index.html` :
+
+- bloc `CONFIG` : valeurs par défaut (prénom, ton, style, photos, musique) ;
+- bloc `COULEURS` : palette de chaque style ;
+- `TONS`, `PAR_RELATION` et leurs versions `_EN` : messages.
+
+Après une modification, changez le numéro de version `CACHE` dans `sw.js`.
+
+## Fichiers
+
+| Fichier | Rôle |
+|---|---|
+| `index.html` | L'application complète (styles, script et polices inclus) |
+| `sw.js` | Fonctionnement hors connexion |
+| `manifest.webmanifest`, `icone-*.png` | Installation sur l'écran d'accueil |
+| `capture-*.jpg` | Images de ce README |
+| `LICENCES-POLICES.txt` | Licences des polices |
+
+## Sécurité et confidentialité
+
+- Aucune donnée n'est collectée ni envoyée par l'application. L'hébergeur peut tenir ses propres journaux.
+- Les valeurs lues dans le lien sont filtrées et les textes sont affichés avec `textContent`, jamais interprétés comme du HTML.
+- Le lien personnalisé ne peut pas imposer de photo ni de musique.
+- Les réglages du lien sont **encodés, pas chiffrés** : n'y mettez rien de confidentiel, numéro de téléphone compris si cela vous gêne.
+- Dans un dépôt public, les fichiers et photos ajoutés sont visibles par tous. Demandez l'accord des personnes concernées.
+- Le compte à rebours dépend de l'horloge de l'appareil et ne constitue pas une protection.
+
+## Compatibilité
+
+Navigateurs récents. Le micro et l'installation demandent une adresse `https`. La sensibilité du micro varie selon les appareils.
+
+## Crédits
+
+- Auteur : [KAMANI DJOMDJUI Michel Déric](https://github.com/michelkamani202-alt)
+- Polices Great Vibes, Dancing Script, Baloo 2 et Outfit : SIL Open Font License.
+- Musique intégrée : air de « Joyeux anniversaire », du domaine public, synthétisé par le navigateur.
