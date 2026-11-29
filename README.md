@@ -6,14 +6,16 @@ HTML, CSS et JavaScript, sans bibliothèque externe et sans serveur applicatif.
 
 | Accueil | La surprise | Personnalisation |
 |---|---|---|
-| <img src="capture-accueil.jpg" width="240" alt="Carte cadeau avec le bouton d'ouverture"> | <img src="capture-surprise.jpg" width="240" alt="Titre Joyeux Anniversaire, gâteau et message de vœux"> | <img src="capture-formulaire.jpg" width="240" alt="Formulaire en étapes avec aperçu en direct"> |
+| <img src="capture-accueil.jpg" width="240" alt="Carte cadeau avec le bouton d'ouverture"> | <img src="capture-surprise.jpg" width="240" alt="Gâteau aux bougies allumées et bouton pour les souffler"> | <img src="capture-formulaire.jpg" width="240" alt="Formulaire en étapes avec aperçu en direct"> |
 
 ## Fonctionnalités
 
 - **Animations** : confettis, paillettes, ballons qu'on peut éclater, feux d'artifice, titre animé.
 - **Gâteau** : bougies selon l'âge (30 au maximum) ou en chiffres, à souffler au bouton ou au micro.
 - **Messages** : 9 relations, 4 tons, français ou anglais, ou vos propres textes.
-- **3 styles** : élégant et chic, coloré et fun, romantique et doux.
+- **5 styles** : élégant et chic, coloré et fun, romantique et doux, nuit étoilée, pagne festif.
+- **Ouverture du cadeau** animée, puis **3 tableaux** : titre et photo, gâteau, vœux et souvenirs.
+- **Barre d'actions** toujours visible en bas de l'écran.
 - **Souvenirs** : jusqu'à 5 photos avec portrait et galerie, musique personnelle.
 - **Partage** : lien court, accroche prête à envoyer, animation vidéo, fichier complet, image d'aperçu, bouton « merci ».
 - **Carte d'accueil animée** pour donner envie de toucher.
@@ -43,7 +45,7 @@ HTML, CSS et JavaScript, sans bibliothèque externe et sans serveur applicatif.
 
 ## Le lien court
 
-`…/#Awa~ob4~a45~sPaul` : le prénom, puis uniquement les réglages utiles (`o` options, `a` âge, `s` signature, `m` message, `d` date, `w` WhatsApp). Les anciens liens `#v-…` restent valables.
+`…/#Awa~ob4~a45~sPaul` : le prénom, puis uniquement les réglages utiles (`o` options, `y` nouveaux styles, `a` âge, `s` signature, `m` message, `d` date, `w` WhatsApp). Les anciens liens `#v-…` restent valables.
 
 L'image affichée sous un lien est `apercu.jpg`. Son adresse figure dans les balises `og:image` de `index.html` : **modifiez-la si vous renommez le dépôt**. Pour un titre et une image au nom de la personne, utilisez le fichier complet.
 

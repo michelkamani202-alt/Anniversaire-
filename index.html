@@ -43,6 +43,30 @@
   --btn-fg:#ffffff; --field:#ffffff;
   --title:'Dancing Script',cursive;
 }
+/* Fond opaque de la carte de vœux et de la barre d'actions */
+:root{--panneau:rgba(33,13,46,.94)}
+:root[data-style="fun"]{--panneau:rgba(38,17,112,.94)}
+:root[data-style="romantique"]{--panneau:rgba(255,250,251,.95)}
+:root[data-style="etoile"]{ /* Nuit étoilée */
+  color-scheme:dark;
+  --bg1:#1b3a7a; --bg2:#040818; --fg:#eef4ff; --muted:#b9c8ea;
+  --accent:#a8dcff; --accent2:#9a9cff; --card:rgba(168,220,255,.08); --line:rgba(168,220,255,.34);
+  --btn-fg:#07102c; --field:#0c1640; --panneau:rgba(10,20,56,.94);
+  --title:'Great Vibes',cursive;
+}
+:root[data-style="pagne"]{ /* Pagne festif */
+  color-scheme:dark;
+  --bg1:#8f2d10; --bg2:#240c05; --fg:#fff5df; --muted:#f3d3a6;
+  --accent:#ffc62b; --accent2:#ff7433; --card:rgba(255,198,43,.1); --line:rgba(255,198,43,.45);
+  --btn-fg:#2a0d05; --field:#3b1508; --panneau:rgba(52,17,6,.95);
+  --title:'Baloo 2',system-ui,sans-serif;
+}
+/* Motifs géométriques du style « Pagne festif » */
+#motif{position:fixed;inset:0;z-index:0;pointer-events:none;display:none}
+:root[data-style="pagne"] #motif{display:block}
+#motif::before{content:"";position:absolute;inset:0;opacity:.13;background:conic-gradient(from 45deg,#ffc62b 25%,transparent 0 50%,#1fae6b 0 75%,transparent 0) 0 0/56px 56px,radial-gradient(circle,transparent 9px,#2f7de1 10px 13px,transparent 14px) 28px 28px/56px 56px}
+#motif::after,#motif i{content:"";position:absolute;left:0;right:0;height:9px;background:repeating-linear-gradient(115deg,#ffc62b 0 14px,#1fae6b 14px 28px,#e23a3a 28px 42px,#2f7de1 42px 56px)}
+#motif::after{bottom:0}#motif i{top:0}
 *{box-sizing:border-box}
 html,body{height:100%}
 body{background:radial-gradient(120% 90% at 50% 15%,var(--bg1),var(--bg2)) fixed var(--bg2);color:var(--fg);font-family:var(--body);overflow-x:hidden}
@@ -67,7 +91,15 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 .invite{display:block;margin:6px 0 24px;font-size:1.05rem;font-weight:300;color:var(--muted);text-wrap:balance}
 .bouton{display:inline-block;border:0;border-radius:99px;padding:13px 26px;font-weight:600;color:var(--btn-fg);background:linear-gradient(110deg,var(--accent),var(--accent2) 55%,var(--accent));background-size:200% 100%;animation:coule 4s linear infinite;box-shadow:0 8px 24px rgba(0,0,0,.22)}
 .discret{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:99px;padding:9px 18px;font-size:.92rem}
-#carte.ouvre{transform:scale(1.18);opacity:0;animation:none}
+#carte.ouvre{animation:none;overflow:visible;pointer-events:none}
+#carte.ouvre::after,#carte.ouvre .doigt{display:none}
+.cadeau .lumiere{left:50%;top:38px;width:90px;height:44px;margin-left:-45px;border-radius:50%;background:radial-gradient(closest-side,#fffbe0,#ffd76a 45%,transparent);opacity:0}
+#carte.ouvre .cadeau{animation:secoue .35s linear 2}
+#carte.ouvre .couvercle,#carte.ouvre .noeud{animation:envol .75s .5s cubic-bezier(.3,.1,.4,1) forwards}
+#carte.ouvre .lumiere{animation:jaillit .85s .5s ease-in forwards}
+#carte.ouvre .cadeau::before{animation:rayons 2s linear infinite;opacity:1;transition:scale .8s .5s;scale:2.2}
+#eclat{position:fixed;inset:0;z-index:8;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 42%,#fffdf0,#ffe29a 40%,var(--accent2))}
+#eclat.actif{animation:eclat .9s ease-out}
 .cadeau{isolation:isolate}
 .cadeau::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:220px;height:220px;margin:-110px;border-radius:50%;background:repeating-conic-gradient(var(--accent) 0 8deg,transparent 8deg 30deg);-webkit-mask:radial-gradient(closest-side,#000 25%,transparent);mask:radial-gradient(closest-side,#000 25%,transparent);opacity:.55;animation:rayons 9s linear infinite}
 .cadeau .couvercle,.cadeau .noeud{animation:saute 3.2s ease-in-out infinite}
@@ -77,15 +109,36 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 #carte[aria-disabled="true"] .cadeau::before{opacity:.2}
 
 /* ---------- Scène ---------- */
-#scene{position:fixed;inset:0;z-index:3;overflow-y:auto;overflow-x:hidden}
-#contenu{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2vh,18px);text-align:center;padding-block:calc(56px + env(safe-area-inset-top,0px)) calc(22px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#scene{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column}
+#contenu{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;text-align:center;padding-block:calc(54px + env(safe-area-inset-top,0px)) 8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.tableau{margin:auto;width:100%;display:flex;flex-direction:column;align-items:center;gap:clamp(8px,2.4vh,22px);animation:entre .7s ease both}
+.entete{margin:0;font-family:var(--title);font-size:clamp(1.9rem,6vh,3.2rem);line-height:1.2;color:var(--accent);max-width:100%;overflow-wrap:anywhere}
+#t2{gap:clamp(24px,7vh,60px)}
+#t2 .gateau{zoom:1.15}
+@media(min-height:700px) and (min-width:380px){#t2 .gateau{zoom:1.25}}
+@media(max-width:359px){#t2 .gateau{zoom:1}}
+@media(max-height:520px){#t2{gap:6px}#t2 .gateau{zoom:1}}
+#chapitres{position:absolute;z-index:2;left:max(10px,env(safe-area-inset-left,0px));top:calc(17px + env(safe-area-inset-top,0px));display:flex}
+#chapitres button{width:34px;height:28px;padding:11px 5px;border:0;background:none}
+#chapitres button::before{content:"";display:block;height:6px;border-radius:9px;background:var(--muted);opacity:.4}
+#chapitres button[aria-current="step"]::before{background:var(--accent);opacity:1}
+#barre{flex:none;padding-block:6px calc(12px + env(safe-area-inset-bottom,0px));padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+#actions{width:min(460px,100%);margin:0 auto;display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--line);border-radius:24px;background:var(--panneau)}
+#actions .principal{width:100%;text-align:center;padding-block:14px}
+.secondaires{display:flex;justify-content:center;gap:4px}
+.mini{flex:1;min-width:0;max-width:110px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px;border:0;border-radius:14px;background:none;color:var(--fg);font-size:.76rem}
+.mini::before{font-size:1.25rem;line-height:1.4}
+#micro::before{content:"🎤"}#souvenirs::before{content:"🖼️"}#rejouer::before{content:"🔁"}#revenir::before{content:"✏️"}
+.mini:hover{background:var(--card)}
+#etatMicro{margin:0;padding:8px 16px;border-radius:99px;background:var(--panneau);font-size:.9rem}
+#blocVoeu{width:100%;display:flex;flex-direction:column;align-items:center;gap:6px}
 .etape{opacity:0;transform:translateY(24px) scale(.94);transition:opacity .9s,transform .9s cubic-bezier(.2,1.3,.4,1)}
 .etape.vu{opacity:1;transform:none}
 .etape:not(.vu){pointer-events:none}
 #photo{width:clamp(96px,18vh,170px);aspect-ratio:1;border-radius:50%;padding:5px;background:conic-gradient(var(--accent),var(--accent2),#fff3,var(--accent));position:relative;animation:flotte 5s ease-in-out infinite}
 #photo img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
 h1{margin:0;font-family:var(--title);font-weight:400;font-size:clamp(2.9rem,min(13vw,12vh),6.8rem);line-height:1.12;filter:drop-shadow(0 4px 18px rgba(0,0,0,.18))}
-:root[data-style="fun"] h1{font-weight:800}
+:root[data-style="fun"] h1,:root[data-style="pagne"] h1{font-weight:800}
 h1 .mot{display:inline-block;white-space:nowrap;margin:0 .13em;padding:0 .06em}
 h1 .l{display:inline-block;color:var(--accent);opacity:0;animation:lettre .8s cubic-bezier(.2,1.5,.4,1) forwards,scintille 3s ease-in-out infinite;white-space:pre}
 :root[data-style="fun"] h1 .l:nth-child(3n+2){color:var(--accent2)}
@@ -93,19 +146,21 @@ h1 .l{display:inline-block;color:var(--accent);opacity:0;animation:lettre .8s cu
 #nom{font-family:var(--title);font-size:clamp(2.1rem,min(9vw,8vh),4.4rem);line-height:1.2;overflow-wrap:anywhere;max-width:100%}
 #age{font-size:.95rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 /* Gâteau */
-.gateau{position:relative;width:210px;height:150px;flex:none}
-.etage{position:absolute;left:50%;transform:translateX(-50%);border-radius:12px 12px 8px 8px}
-.etage::before{content:"";position:absolute;left:0;right:0;top:0;height:17px;border-radius:12px 12px 0 0;background:radial-gradient(circle at 10px 9px,#fff6ee 9px,transparent 10px) 0 0/20px 100% repeat-x,linear-gradient(#fff6ee 55%,transparent 55%)}
-.bas{bottom:8px;width:190px;height:50px;background:linear-gradient(#c9578c,#8c2f68)}
-.haut{bottom:56px;width:138px;height:42px;background:linear-gradient(#f4a9c4,#d76f9c)}
-.plat{position:absolute;bottom:0;left:0;right:0;height:10px;border-radius:50%;background:linear-gradient(#ffe6a8,#b98b34)}
-.bougies{position:absolute;bottom:96px;left:0;right:0}
-.dessus{display:none}
+.gateau{--c:104px;--h:36px;--w:138px;position:relative;width:210px;height:150px;flex:none;isolation:isolate}
+.etage{position:absolute;left:50%;transform:translateX(-50%)}
+/* étage du bas : côtés ombrés, glaçage, perles */
+.bas{bottom:7px;width:190px;height:57px;border-radius:12px 12px 50% 50%/12px 12px 20px 20px;background:radial-gradient(circle,#fff 2.6px,#e8b64c 3.4px,transparent 4px) 4px calc(100% - 11px)/19px 9px repeat-x,linear-gradient(90deg,rgba(60,0,40,.38),transparent 28%,rgba(255,255,255,.2) 45%,transparent 70%,rgba(60,0,40,.42)),linear-gradient(#d2639a,#8f2c69)}
+.bas::before{content:"";position:absolute;left:0;right:0;top:-9px;height:20px;border-radius:50%;background:linear-gradient(#fff8f2,#ffe3ea);box-shadow:0 3px 0 #f2c6d6}
+/* étage du haut : un cylindre dont le dessus est une ellipse */
+.haut{bottom:56px;width:var(--w);height:calc(var(--c) - 56px);border-radius:0 0 50% 50%/0 0 12px 12px;background:linear-gradient(90deg,rgba(90,0,50,.3),transparent 30%,rgba(255,255,255,.28) 45%,transparent 70%,rgba(90,0,50,.34)),linear-gradient(#f7b3cd,#d66b9b);box-shadow:0 5px 8px rgba(60,0,40,.25)}
+.dessus{position:absolute;left:calc(50% - var(--w) / 2);width:var(--w);bottom:calc(var(--c) - var(--h) / 2);height:var(--h);border-radius:50%;background:radial-gradient(circle,#ff6fa5 1.7px,transparent 2.4px) 7px 3px/37px 19px,radial-gradient(circle,#5fc6e8 1.7px,transparent 2.4px) 21px 11px/43px 23px,radial-gradient(circle,#e8b64c 1.7px,transparent 2.4px) 2px 14px/31px 29px,radial-gradient(ellipse at 45% 35%,#fffdf9,#ffe9ee 65%,#f7cddc);box-shadow:inset 0 -3px 6px rgba(190,70,120,.22),0 3px 0 #f6d3df}
+.gouttes i{position:absolute;width:9px;margin-left:-4.5px;border-radius:0 0 9px 9px;background:linear-gradient(90deg,#f3cbd9,#ffeef2 45%,#f3cbd9)}
+.plat{position:absolute;bottom:0;left:0;right:0;height:16px;border-radius:50%;background:linear-gradient(#fff0bd,#d9a441 55%,#8c6420);box-shadow:0 8px 14px rgba(0,0,0,.3)}
+.bougies{position:absolute;bottom:104px;left:0;right:0;z-index:2}
 .rang{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:17px}
 /* Plus de 5 bougies : gâteau élargi, rangs étagés et décalés */
-.gateau.geant{width:270px}
-.geant .bas{width:260px}.geant .haut{width:236px}
-.geant .dessus{display:block;position:absolute;left:17px;right:17px;bottom:86px;border-radius:34px;background:linear-gradient(#f7d9e4,#fff6ee)}
+.gateau.geant{--w:240px;width:270px}
+.geant .bas{width:262px}
 .serre .rang:nth-child(2){bottom:29px;translate:5.5px 0}
 .serre .rang:nth-child(3){bottom:58px;translate:-3px 0}
 .serre .rang:nth-child(1){z-index:3}.serre .rang:nth-child(2){z-index:2}
@@ -121,8 +176,8 @@ h1 .l{display:inline-block;color:var(--accent);opacity:0;animation:lettre .8s cu
 .bougie.allumee .flamme{opacity:1;transform:none;animation:flamme .5s ease-in-out infinite alternate}
 .bougie.soufflee::after{content:"";position:absolute;left:0;bottom:34px;width:7px;height:7px;border-radius:50%;background:#cfc3d6;animation:fumee 1.6s ease-out forwards}
 /* Vœux */
-#voeu{width:min(540px,100%);min-height:118px;display:flex;align-items:center;justify-content:center;padding:18px 22px;background:var(--card);border:1px solid var(--line);border-radius:22px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-#texte{margin:0;font-size:clamp(1.02rem,2.4vh,1.3rem);line-height:1.55;text-wrap:balance;overflow-wrap:anywhere}
+#voeu{width:min(540px,100%);min-height:min(220px,32vh);display:flex;align-items:center;justify-content:center;padding:24px 22px;background:var(--panneau);border:1px solid var(--line);border-radius:26px;box-shadow:0 18px 44px rgba(0,0,0,.2);cursor:pointer}
+#texte{margin:0;font-size:clamp(1.1rem,3vh,1.5rem);line-height:1.55;text-wrap:balance;overflow-wrap:anywhere}
 #texte.entre{animation:entre .8s ease both}
 #points{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;margin-top:4px}
 #points button{width:22px;height:22px;padding:7px;border:0;background:none}
@@ -130,7 +185,7 @@ h1 .l{display:inline-block;color:var(--accent);opacity:0;animation:lettre .8s cu
 #points button[aria-current="true"]::before{background:var(--accent);opacity:1;transform:scale(1.25)}
 #signature{font-family:var(--title);font-size:1.7rem;color:var(--accent);min-height:0}
 .actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
-#son{position:fixed;z-index:5;top:calc(12px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px))}
+#son{background:var(--panneau);position:fixed;z-index:5;top:calc(12px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px))}
 
 /* ---------- Atelier de personnalisation ---------- */
 #atelier{position:fixed;inset:0;z-index:6;overflow-y:auto;background:rgba(8,2,14,.6);padding:24px 16px}
@@ -147,7 +202,8 @@ h1 .l{display:inline-block;color:var(--accent);opacity:0;animation:lettre .8s cu
 #atelier p{margin:0;font-size:.85rem;line-height:1.5;color:var(--muted)}
 #atelier fieldset{border:0;margin:0;padding:0;min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start}
 #atelier legend{padding:0;margin-bottom:12px;font-weight:600}
-#atelier .entete{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#atelier .entete{display:flex;justify-content:space-between;align-items:center;gap:10px;font-family:var(--body);color:var(--fg);font-size:1rem}
+#fermer{flex:none;white-space:nowrap}
 #etapes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0;padding:0;list-style:none;counter-reset:pas}
 #etapes li{counter-increment:pas}
 #etapes button{width:100%;padding:6px 2px;border:0;border-top:3px solid var(--line);background:none;color:var(--muted);font-size:.76rem}
@@ -171,6 +227,17 @@ h1 .l{display:inline-block;color:var(--accent);opacity:0;animation:lettre .8s cu
 .apGateau .gateau.geant{zoom:.5}
 #astuce{margin:0;font-size:.85rem;color:var(--muted);text-align:center}
 @media(max-height:640px){#ap{position:static}}
+#atelier .zone{position:relative;align-items:center;text-align:center;gap:3px;padding:18px 12px;border:2px dashed var(--line);border-radius:18px;background:var(--card);cursor:pointer}
+#atelier .zone b{font-size:1rem;color:var(--fg)}
+#atelier .zone input{position:absolute;inset:0;opacity:0;cursor:pointer;padding:0}
+#atelier .zone:focus-within{outline:3px solid var(--accent);outline-offset:3px}
+#atelier .zone:hover{border-color:var(--accent)}
+#choixStyle{position:relative;font-size:.85rem;color:var(--muted)}
+#atelier .cache{position:absolute;width:1px;height:1px;padding:0;border:0;opacity:0;pointer-events:none}
+#styles{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;margin-top:6px}
+#styles button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px 3px;border:2px solid transparent;border-radius:14px;background:var(--card);color:var(--fg);font-size:.74rem;line-height:1.2}
+#styles button[aria-pressed="true"]{border-color:var(--accent)}
+#styles i{width:100%;max-width:58px;height:38px;border-radius:10px;border:1px solid rgba(128,128,128,.4)}
 @media(max-width:380px){#atelier form,#atelier fieldset{grid-template-columns:1fr}#etapes{grid-template-columns:repeat(4,1fr)}.apGateau{width:110px}.apGateau .gateau{zoom:.5}.apGateau .gateau.geant{zoom:.4}}
 
 #compte{display:flex;justify-content:center;gap:8px;margin:0 0 20px;font-variant-numeric:tabular-nums}
@@ -178,7 +245,6 @@ h1 .l{display:inline-block;color:var(--accent);opacity:0;animation:lettre .8s cu
 #compte b{display:block;font-size:1.5rem;color:var(--fg)}
 #carte[aria-disabled="true"]{cursor:default}
 a.bouton,a.discret{text-decoration:none}
-#etatMicro{width:100%;margin:0;font-size:.9rem;color:var(--muted)}
 #galerie{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px 16px;background:rgba(8,2,14,.84);color:#fff}
 #cadre{margin:0;padding:12px 12px 16px;background:#fffdf8;color:#40233a;border-radius:6px;box-shadow:0 24px 60px rgba(0,0,0,.5);rotate:-2deg;max-width:100%;text-align:center}
 #cadre img{display:block;width:min(420px,calc(100vw - 64px));height:min(52vh,420px);object-fit:contain;background:#efe6ee}
@@ -207,11 +273,12 @@ a.bouton,a.discret{text-decoration:none}
 </head>
 <body>
 
+<div id="motif" aria-hidden="true"><i></i></div>
 <canvas id="fond" aria-hidden="true"></canvas>
 
 <main id="accueil">
   <button id="carte" type="button">
-    <span class="cadeau" aria-hidden="true"><i class="noeud"></i><i class="noeud"></i><i class="boite"></i><i class="couvercle"></i></span>
+    <span class="cadeau" aria-hidden="true"><i class="lumiere"></i><i class="noeud"></i><i class="noeud"></i><i class="boite"></i><i class="couvercle"></i></span>
     <span class="pour" id="pour"></span>
     <span class="invite" id="invite"></span>
     <span id="compte" hidden><span><b></b>jours</span><span><b></b>heures</span><span><b></b>min</span><span><b></b>sec</span></span>
@@ -224,25 +291,40 @@ a.bouton,a.discret{text-decoration:none}
 </main>
 
 <section id="scene" hidden aria-label="Surprise d'anniversaire">
+  <nav id="chapitres"><button type="button"></button><button type="button"></button><button type="button"></button></nav>
   <div id="contenu">
-    <div id="photo" class="etape" hidden><img alt=""></div>
-    <h1 id="titre" aria-label="Joyeux Anniversaire"></h1>
-    <div id="nom" class="etape"></div>
-    <div id="age" class="etape" hidden></div>
-    <div id="gateau" class="gateau etape" aria-hidden="true"><div class="plat"></div><div class="etage bas"></div><div class="etage haut"></div><div class="dessus"></div><div id="bougies" class="bougies"></div></div>
-    <div id="blocVoeu" class="etape" style="width:100%;display:flex;flex-direction:column;align-items:center">
-      <div id="voeu" aria-live="polite"><p id="texte"></p></div>
-      <div id="points"></div>
+    <div class="tableau" id="t1">
+      <div id="photo" class="etape" hidden><img alt=""></div>
+      <h1 id="titre" aria-label="Joyeux Anniversaire"></h1>
+      <div id="nom" class="etape"></div>
+      <div id="age" class="etape" hidden></div>
     </div>
-    <div id="signature" class="etape" hidden></div>
-    <div id="actions" class="actions etape">
-      <button id="souffler" class="bouton" type="button"></button>
-      <button id="micro" class="discret" type="button" hidden></button>
-      <button id="souvenirs" class="discret" type="button" hidden>Voir les souvenirs</button>
-      <a id="merci" class="bouton" target="_blank" rel="noopener" hidden>Répondre merci sur WhatsApp</a>
-      <button id="rejouer" class="discret" type="button">Revoir la surprise</button>
-      <button id="revenir" class="discret" type="button" hidden>Retour au formulaire</button>
+    <div class="tableau" id="t2" hidden>
+      <p class="entete" id="entete2"></p>
+      <div id="gateau" class="gateau etape" aria-hidden="true"><div class="plat"></div><div class="etage bas"></div><div class="etage haut"></div><div class="dessus"></div><div class="gouttes"></div><div id="bougies" class="bougies"></div></div>
       <p id="etatMicro" aria-live="polite" hidden></p>
+    </div>
+    <div class="tableau" id="t3" hidden>
+      <p class="entete" id="entete3"></p>
+      <div id="blocVoeu" class="etape">
+        <div id="voeu" aria-live="polite"><p id="texte"></p></div>
+        <div id="points"></div>
+      </div>
+      <div id="signature" class="etape" hidden></div>
+    </div>
+  </div>
+  <div id="barre">
+    <div id="actions" class="etape">
+      <button id="versGateau" class="bouton principal" type="button"></button>
+      <button id="souffler" class="bouton principal" type="button" hidden></button>
+      <button id="versVoeux" class="bouton principal" type="button" hidden></button>
+      <a id="merci" class="bouton principal" target="_blank" rel="noopener" hidden></a>
+      <div class="secondaires">
+        <button id="micro" class="mini" type="button" hidden></button>
+        <button id="souvenirs" class="mini" type="button" hidden></button>
+        <button id="rejouer" class="mini" type="button"></button>
+        <button id="revenir" class="mini" type="button" hidden></button>
+      </div>
     </div>
   </div>
 </section>
@@ -251,6 +333,7 @@ a.bouton,a.discret{text-decoration:none}
   <figure id="cadre"><img alt=""><figcaption></figcaption></figure>
   <div class="actions"><button class="discret" type="button" id="prec">Précédente</button><button class="discret" type="button" id="suiv">Suivante</button><button class="discret" type="button" id="fermerGal">Fermer</button></div>
 </div>
+<div id="eclat" aria-hidden="true"></div>
 <canvas id="avant" aria-hidden="true"></canvas>
 
 <div id="atelier" hidden role="dialog" aria-modal="true" aria-labelledby="atTitre">
@@ -258,7 +341,7 @@ a.bouton,a.discret{text-decoration:none}
     <div class="large entete"><h2 id="atTitre">Personnaliser la surprise</h2><button class="discret" type="button" id="fermer">Fermer</button></div>
     <div class="large" id="ap" aria-label="Aperçu en direct">
       <div class="apTexte"><img id="apPhoto" alt="" hidden><span id="apTitre"></span><strong id="apNom"></strong><span id="apAge"></span><span id="apMsg"></span><span id="apSig"></span></div>
-      <div class="apGateau"><div id="apGateau" class="gateau" aria-hidden="true"><div class="plat"></div><div class="etage bas"></div><div class="etage haut"></div><div class="dessus"></div><div class="bougies"></div></div></div>
+      <div class="apGateau"><div id="apGateau" class="gateau" aria-hidden="true"><div class="plat"></div><div class="etage bas"></div><div class="etage haut"></div><div class="dessus"></div><div class="gouttes"></div><div class="bougies"></div></div></div>
     </div>
     <ol class="large" id="etapes"><li><button type="button">Personne</button></li><li><button type="button">Décor</button></li><li><button type="button">Options</button></li><li><button type="button">Partage</button></li></ol>
     <fieldset class="large pas" data-pas="0"><legend>Pour qui ?</legend>
@@ -269,16 +352,16 @@ a.bouton,a.discret{text-decoration:none}
     </fieldset>
     <fieldset class="large pas" data-pas="1" hidden><legend>Le décor et les mots</legend>
       <label>Ton<select id="fT"><option value="affectueux">Affectueux</option><option value="drole">Drôle</option><option value="tendre">Tendre</option><option value="solennel">Solennel (vouvoiement)</option></select></label>
-      <label>Style<select id="fS"><option value="chic">Élégant &amp; chic</option><option value="fun">Coloré &amp; fun</option><option value="romantique">Romantique &amp; doux</option></select></label>
+      <div class="large" id="choixStyle"><span id="titreStyle">Style</span><select id="fS" class="cache" tabindex="-1" aria-hidden="true"><option value="chic">Élégant &amp; chic</option><option value="fun">Coloré &amp; fun</option><option value="romantique">Romantique &amp; doux</option><option value="etoile">Nuit étoilée</option><option value="pagne">Pagne festif</option></select><div id="styles" role="group" aria-labelledby="titreStyle"></div></div>
       <label>Âge (facultatif)<input id="fA" type="number" min="1" max="120"></label>
       <label>Bougies<select id="fB"><option value="auto">Automatique</option><option value="nombre">Une par année (30 max.)</option><option value="chiffres">En chiffres</option><option value="cinq">5 bougies</option></select></label>
       <label class="large">Signature (facultatif)<input id="fF" maxlength="40" placeholder="Paul"></label>
       <label class="large">Vos propres messages, un par ligne (facultatif, remplacent les messages proposés)<textarea id="fM" rows="3" maxlength="600"></textarea></label>
     </fieldset>
     <fieldset class="large pas" data-pas="2" hidden><legend>Souvenirs et options</legend>
-      <label class="large">Photos (5 au maximum, la première sert de portrait)<input id="fP" type="file" accept="image/*" multiple></label>
+      <label class="large zone"><b>📷 Ajouter des photos</b><small>5 au maximum, la première sert de portrait</small><input id="fP" type="file" accept="image/*" multiple></label>
       <div class="large" id="vignettes"></div>
-      <label class="large">Votre musique (facultatif, MP3 ou M4A, 4 Mo max.)<input id="fS2" type="file" accept="audio/*"></label>
+      <label class="large zone"><b>🎵 Choisir une musique</b><small>Facultatif, MP3 ou M4A, 4 Mo au maximum</small><input id="fS2" type="file" accept="audio/*"></label>
       <div class="large actions" id="blocMusique" hidden><span id="nomMusique"></span><button class="discret" type="button" id="retirerMusique">Retirer la musique</button></div>
       <label class="large">Ouverture autorisée à partir du (facultatif)<input id="fD" type="datetime-local"></label>
       <label class="large">Numéro WhatsApp pour le « merci », avec indicatif (facultatif)<input id="fW" type="tel" maxlength="20" placeholder="237 6XX XX XX XX"></label>
@@ -371,20 +454,20 @@ const PAR_RELATION_EN = {
 
 /* Textes de l'interface. Les paires [tu, vous] suivent le ton choisi. */
 const TEXTES = {
- fr:{titre:["Joyeux","Anniversaire"],locale:"fr-FR",pour:"Pour ",surprise:["Une surprise t'attend…","Une surprise vous attend…"],ouvrir:["Clique ici pour ta surprise","Cliquez ici pour votre surprise"],
+ fr:{versGateau:["Voir mon gâteau 🎂","Voir mon gâteau 🎂"],versVoeux:["Lire mes vœux 💌","Lire mes vœux 💌"],cMicro:"Micro",cSouvenirs:"Souvenirs",cRejouer:"Revoir",cRevenir:"Formulaire",chapitres:["Accueil","Gâteau","Vœux"],titre:["Joyeux","Anniversaire"],locale:"fr-FR",pour:"Pour ",surprise:["Une surprise t'attend…","Une surprise vous attend…"],ouvrir:["Clique ici pour ta surprise","Cliquez ici pour votre surprise"],
   patience:["Patience, ta surprise s'ouvrira le ","Patientez, votre surprise s'ouvrira le "],unites:["jours","heures","min","sec"],an:" an",ans:" ans",de:"De la part de ",souffler:["Souffle les bougies","Soufflez les bougies"],micro:["Souffle au micro","Souffler au micro"],
   voir:"Voir les souvenirs",merci:"Répondre merci sur WhatsApp",rejouer:"Revoir la surprise",couper:"Couper la musique",activer:"Activer la musique",prec:"Précédente",suiv:"Suivante",fermer:"Fermer",souvenir:"Souvenir ",sur:" sur ",message:"Message ",photo:"Photo de ",
   voeu:["Que ton vœu se réalise, {n} !","Que votre vœu se réalise !"],attendre:"Les bougies s'allument encore, un instant.",pret:["Prépare-toi…","Préparez-vous…"],fort:["Souffle fort près du micro !","Soufflez fort près du micro !"],rien:"Rien détecté. Réessayez ou utilisez le bouton.",sansMicro:"Micro indisponible. Utilisez le bouton pour souffler.",
   ogTitre:"Une surprise pour {n} 🎁",ogTexte:["Clique pour découvrir ta surprise d'anniversaire.","Cliquez pour découvrir votre surprise d'anniversaire."],imgTitre:"Une surprise pour {n}",imgTexte:["Clique pour l'ouvrir","Cliquez pour l'ouvrir"]},
- en:{titre:["Happy","Birthday"],locale:"en-GB",pour:"For ",surprise:"A surprise is waiting for you…",ouvrir:"Click here for your surprise",
+ en:{versGateau:"See my cake 🎂",versVoeux:"Read my wishes 💌",cMicro:"Mic",cSouvenirs:"Memories",cRejouer:"Replay",cRevenir:"Edit",chapitres:["Welcome","Cake","Wishes"],titre:["Happy","Birthday"],locale:"en-GB",pour:"For ",surprise:"A surprise is waiting for you…",ouvrir:"Click here for your surprise",
   patience:"Hold on, your surprise opens on ",unites:["days","hours","min","sec"],an:" year old",ans:" years old",de:"With love from ",souffler:"Blow out the candles",micro:"Blow into the mic",
   voir:"See the memories",merci:"Say thank you on WhatsApp",rejouer:"Replay the surprise",couper:"Mute music",activer:"Play music",prec:"Previous",suiv:"Next",fermer:"Close",souvenir:"Memory ",sur:" of ",message:"Message ",photo:"Photo of ",
   voeu:"May your wish come true, {n}!",attendre:"The candles are still lighting up, one moment.",pret:"Get ready…",fort:"Blow hard near the mic!",rien:"Nothing detected. Try again or use the button.",sansMicro:"Microphone unavailable. Use the button instead.",
   ogTitre:"A surprise for {n} 🎁",ogTexte:"Tap to open your birthday surprise.",imgTitre:"A surprise for {n}",imgTexte:"Tap to open it"}
 };
-function t(cle,c=C){const v=TEXTES[c.langue][cle];return Array.isArray(v)&&cle!=="titre"&&cle!=="unites"?v[c.ton==="solennel"?1:0]:v}
-const STYLES = ["chic","fun","romantique"];
-const PALETTES = {chic:["#f3c66a","#ffe9b0","#ff8fb8","#b98cff","#ffffff"],fun:["#ffd52e","#ff4f9a","#4ee6e0","#7cf25a","#ff8a3c"],romantique:["#e8578a","#ff9dbb","#d9a441","#b58ad6","#f7b2a0"]};
+function t(cle,c=C){const v=TEXTES[c.langue][cle];return Array.isArray(v)&&!["titre","unites","chapitres"].includes(cle)?v[c.ton==="solennel"?1:0]:v}
+const STYLES = ["chic","fun","romantique","etoile","pagne"];
+const PALETTES = {chic:["#f3c66a","#ffe9b0","#ff8fb8","#b98cff","#ffffff"],fun:["#ffd52e","#ff4f9a","#4ee6e0","#7cf25a","#ff8a3c"],romantique:["#e8578a","#ff9dbb","#d9a441","#b58ad6","#f7b2a0"],etoile:["#a8dcff","#ffffff","#9a9cff","#ffe59a","#6ee7ff"],pagne:["#ffc62b","#ff7433","#1fae6b","#e23a3a","#2f7de1"]};
 const $ = id => document.getElementById(id);
 const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let C = {...CONFIG};
@@ -396,6 +479,7 @@ function decoder(h){if(!h.startsWith("#v-"))return null;try{let bits=0,v=0;const
 const musiqueValide=x=>typeof x==="string"&&(/^data:(audio\/[\w.+-]+|video\/mp4);base64,[A-Za-z0-9+\/=]+$/.test(x)||/^[\w\- .\/]+\.(mp3|m4a|aac|ogg|wav)$/i.test(x));
 /* ---------- Lien court : #Prénom~oXX~a25~sPaul (seuls les réglages utiles) ---------- */
 const CHOIX=[["relation",["amie","ami","maman","papa","frere","soeur","conjoint","collegue","proche"]],["genre",["f","m"]],["ton",["affectueux","drole","tendre","solennel"]],["style",["chic","fun","romantique"]],["langue",["fr","en"]],["bougies",["auto","nombre","chiffres","cinq"]]];
+const STYLES_PLUS=["etoile","pagne"]; /* ne jamais changer l'ordre : ajouter à la fin */
 /* Encode aussi la ponctuation, qu'une messagerie pourrait couper en fin de lien */
 const enc=s=>encodeURIComponent(String(s).toWellFormed?String(s).toWellFormed():String(s)).replace(/[_~.!'()*]/g,c=>"%"+c.charCodeAt(0).toString(16).toUpperCase()).replace(/%20/g,"_");
 const dec=s=>decodeURIComponent(s.replace(/_/g,"%20"));
@@ -403,6 +487,7 @@ function raccourcir(o){
   let n=0;for(const [k,l] of CHOIX)n=n*l.length+Math.max(0,l.indexOf(o[k]));
   const m=[enc(o.prenom).replace(/^v-/,"v%2D")];
   if(n)m.push("o"+n.toString(36));
+  const plus=STYLES_PLUS.indexOf(o.style);if(plus>=0)m.push("y"+plus);
   if(o.age)m.push("a"+enc(o.age));
   if(o.signature)m.push("s"+enc(o.signature));
   const date=instant(o.date),tel=numero(o.whatsapp);
@@ -414,11 +499,12 @@ function raccourcir(o){
 function allonger(h){
   try{
     const [nom,...reste]=h.slice(1).split("~");if(!nom)return null;
-    const o={prenom:dec(nom),age:"",signature:"",messages:[],date:0,whatsapp:""};let n=0;
+    const o={prenom:dec(nom),age:"",signature:"",messages:[],date:0,whatsapp:""};let n=0,plus="";
     for(const x of reste){const k=x[0],v=x.slice(1);
-      if(k==="o")n=parseInt(v,36)||0;else if(k==="a")o.age=dec(v);else if(k==="s")o.signature=dec(v);else if(k==="m")o.messages.push(dec(v));
+      if(k==="o")n=parseInt(v,36)||0;else if(k==="y")plus=STYLES_PLUS[+v]||"";else if(k==="a")o.age=dec(v);else if(k==="s")o.signature=dec(v);else if(k==="m")o.messages.push(dec(v));
       else if(k==="d")o.date=(parseInt(v,36)||0)*60000;else if(k==="w")o.whatsapp=String(parseInt(v,36)||"")}
     for(let i=CHOIX.length-1;i>=0;i--){const [k,l]=CHOIX[i];o[k]=l[n%l.length];n=Math.floor(n/l.length)}
+    if(plus)o.style=plus;
     return o;
   }catch(e){return null}
 }
@@ -455,9 +541,10 @@ function appliquer(){
   $("signature").hidden=!C.signature; $("signature").textContent=C.signature?t("de")+C.signature:"";
   $("photo").hidden=!C.photos.length;
   if(C.photos.length){const i=$("photo").firstElementChild;i.onerror=()=>$("photo").hidden=true;i.src=C.photos[0];i.alt=t("photo")+C.prenom}
-  for(const [id,cle] of [["souvenirs","voir"],["merci","merci"],["rejouer","rejouer"],["prec","prec"],["suiv","suiv"],["fermerGal","fermer"]])$(id).textContent=t(cle);
-  $("souvenirs").hidden=C.photos.length<2;
-  $("merci").hidden=!C.whatsapp;
+  for(const [id,cle] of [["souvenirs","cSouvenirs"],["merci","merci"],["rejouer","cRejouer"],["revenir","cRevenir"],["micro","cMicro"],["versGateau","versGateau"],["versVoeux","versVoeux"],["souffler","souffler"],["prec","prec"],["suiv","suiv"],["fermerGal","fermer"]])$(id).textContent=t(cle);
+  for(const [id,cle] of [["souvenirs","voir"],["rejouer","rejouer"],["micro","micro"]])$(id).setAttribute("aria-label",t(cle));
+  [...$("chapitres").children].forEach((b,i)=>b.setAttribute("aria-label",t("chapitres")[i]));
+  $("entete2").textContent=$("entete3").textContent=C.prenom;
   const qui=C.signature?" "+C.signature:"";
   const texte=C.langue==="en"?"Thank you"+qui+" for the lovely birthday surprise! It really touched me. 🎉":"Merci"+qui+" pour "+(C.ton==="solennel"?"votre":"ta")+" belle surprise d'anniversaire ! Elle m'a beaucoup touché"+(g==="f"?"e":"")+". 🎉";
   if(C.whatsapp)$("merci").href="https://wa.me/"+C.whatsapp+"?text="+encodeURIComponent(texte);
@@ -482,7 +569,7 @@ function rebours(){
 
 /* ---------- Particules : confettis, paillettes, ballons, feux d'artifice ---------- */
 const fond=$("fond"),avant=$("avant"),cf=fond.getContext("2d"),ca=avant.getContext("2d");
-let W=0,H=0,fete=false,confettis=[],etincelles=[],fusees=[],ballons=[],poussieres=[],tFusee=0,tBallon=0,dernier=0;
+let W=0,H=0,doux=false,filantes=[],tFilante=1,fete=false,confettis=[],etincelles=[],fusees=[],ballons=[],poussieres=[],tFusee=0,tBallon=0,dernier=0;
 const alea=(a,b)=>a+Math.random()*(b-a), choix=t=>t[Math.random()*t.length|0], couleurs=()=>PALETTES[C.style];
 function taille(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;for(const c of [fond,avant]){c.width=W*d;c.height=H*d;c.getContext("2d").setTransform(d,0,0,d,0,0)}
   poussieres=Array.from({length:calme?20:Math.min(70,W/12|0)},()=>({x:alea(0,W),y:alea(0,H),r:alea(.6,2.4),p:alea(0,6.3),v:alea(5,18)}))}
@@ -501,24 +588,33 @@ function dessinerBallon(g,b,t){const x=b.x+Math.sin(t*.8+b.p)*18,{y,r}=b;b.xr=x;
   g.globalAlpha=.9;g.fillStyle=b.c;g.beginPath();g.ellipse(0,0,r,r*1.18,0,0,6.283);g.fill();g.beginPath();g.moveTo(0,r*1.14);g.lineTo(-r*.13,r*1.34);g.lineTo(r*.13,r*1.34);g.fill();
   const d=g.createRadialGradient(-r*.35,-r*.45,1,0,0,r*1.3);d.addColorStop(0,"rgba(255,255,255,.75)");d.addColorStop(.3,"rgba(255,255,255,.08)");d.addColorStop(1,"rgba(40,0,50,.35)");g.fillStyle=d;g.beginPath();g.ellipse(0,0,r,r*1.18,0,0,6.283);g.fill();
   g.restore();}
+const zoneScene=$("scene"),zoneBarre=$("barre");
 function boucle(ms){
   const t=ms/1000,dt=Math.min(.04,t-dernier||.016);dernier=t;
   cf.clearRect(0,0,W,H);ca.clearRect(0,0,W,H);
   cf.fillStyle=couleurs()[0];
   for(const p of poussieres){if(!calme){p.y-=p.v*dt;if(p.y<-5){p.y=H+5;p.x=alea(0,W)}}cf.globalAlpha=.2+.55*Math.abs(Math.sin(t*1.6+p.p));cf.beginPath();cf.arc(p.x,p.y,p.r,0,6.283);cf.fill()}
   cf.globalAlpha=1;
+  if(C.style==="etoile"){
+    for(let i=0;i<poussieres.length;i+=4){const q=poussieres[i],s=q.r*3.2*Math.abs(Math.sin(t*1.2+q.p));cf.globalAlpha=.75;cf.fillRect(q.x-s,q.y-.5,s*2,1);cf.fillRect(q.x-.5,q.y-s,1,s*2)}
+    if(!calme&&(tFilante-=dt)<0){tFilante=alea(1.4,3.6);filantes.push({x:alea(W*.2,W),y:alea(0,H*.35),vie:1})}
+    filantes=filantes.filter(e=>{e.vie-=dt*1.1;e.x-=420*dt;e.y+=200*dt;const d=cf.createLinearGradient(e.x,e.y,e.x+90,e.y-43);d.addColorStop(0,"#fff");d.addColorStop(1,"rgba(255,255,255,0)");cf.globalAlpha=Math.max(0,e.vie);cf.strokeStyle=d;cf.lineWidth=2;cf.beginPath();cf.moveTo(e.x,e.y);cf.lineTo(e.x+90,e.y-43);cf.stroke();return e.vie>0});
+    cf.globalAlpha=1;
+  }
   if(fete&&!calme){
-    if((tFusee-=dt)<0){tFusee=alea(.7,1.7);fusees.push({x:alea(W*.1,W*.9),y:H,but:alea(H*.08,H*.45),c:choix(couleurs())})}
-    if((tBallon-=dt)<0&&ballons.length<(W>700?14:8)){tBallon=alea(.6,1.4);ballon()}
+    if((tFusee-=dt)<0){tFusee=alea(.7,1.7)*(doux?3.5:1);fusees.push({x:alea(W*.1,W*.9),y:H,but:alea(H*.08,H*.45),c:choix(couleurs())})}
+    if((tBallon-=dt)<0&&ballons.length<(W>700?(doux?7:14):(doux?3:8))){tBallon=alea(.6,1.4)*(doux?2.5:1);ballon()}
   }
   fusees=fusees.filter(f=>{f.y-=H*.8*dt;cf.fillStyle=f.c;cf.fillRect(f.x-1,f.y,2,14);if(f.y<=f.but){boom(f.x,f.y);return false}return true});
   etincelles=etincelles.filter(e=>{const px=e.x,py=e.y;e.vie-=dt;e.vx*=.975;e.vy=e.vy*.975+70*dt;e.x+=e.vx*dt;e.y+=e.vy*dt;cf.globalAlpha=Math.max(0,e.vie/e.max)*.9;cf.strokeStyle=e.c;cf.lineWidth=2;cf.beginPath();cf.moveTo(px-e.vx*.04,py-e.vy*.04);cf.lineTo(e.x,e.y);cf.stroke();return e.vie>0});
   cf.globalAlpha=1;
   ballons=ballons.filter(b=>{b.y-=b.v*dt;dessinerBallon(cf,b,t);return b.y>-b.r*4});
-  confettis=confettis.filter(p=>{p.vie-=dt;p.vx*=.965;p.vy=p.vy*.965+260*dt;if(p.vy>130)p.vy=130;p.x+=(p.vx+Math.sin(t*3+p.p)*28)*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;
+  ca.save();ca.beginPath();ca.rect(0,0,W,zoneScene.hidden?H:zoneBarre.getBoundingClientRect().top+4);ca.clip();
+  confettis=confettis.filter(p=>{p.vie-=dt*(doux?2.5:1);p.vx*=.965;p.vy=p.vy*.965+260*dt;if(p.vy>130)p.vy=130;p.x+=(p.vx+Math.sin(t*3+p.p)*28)*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;
     ca.save();ca.translate(p.x,p.y);ca.rotate(p.r);ca.globalAlpha=Math.max(0,Math.min(1,p.vie));ca.fillStyle=p.c;
     if(p.or){const s=p.w*(.6+Math.abs(Math.sin(t*9+p.p)));ca.beginPath();ca.moveTo(0,-s*1.7);ca.lineTo(s*.45,0);ca.lineTo(0,s*1.7);ca.lineTo(-s*.45,0);ca.fill()}else{ca.scale(1,Math.cos(t*6+p.p));ca.fillRect(-p.w/2,-p.h/2,p.w,p.h)}
     ca.restore();return p.vie>0&&p.y<H+30});
+  ca.restore();
   requestAnimationFrame(boucle);
 }
 
@@ -559,10 +655,36 @@ function montrerVoeu(i){
   clearTimeout(tVoeu);tVoeu=setTimeout(()=>montrerVoeu(courant+1),Math.max(4500,liste[courant].length*65));
 }
 function remettre(){
-  arreterMicro();fermerGalerie();$("etatMicro").hidden=true;
-  attentes.forEach(clearTimeout);attentes=[];clearTimeout(tVoeu);confettis=[];etincelles=[];fusees=[];ballons=[];souffle=false;
+  annulerOuverture();arreterMicro();fermerGalerie();$("etatMicro").hidden=true;
+  attentes.forEach(clearTimeout);attentes=[];clearTimeout(tVoeu);clearTimeout(tAuto);confettis=[];etincelles=[];fusees=[];ballons=[];souffle=false;doux=false;tableau=0;voeuFinal=false;bougiesPretes=false;
   document.querySelectorAll(".etape").forEach(e=>e.classList.remove("vu"));$("titre").textContent="";$("texte").textContent="";
 }
+/* Les trois tableaux : 1 titre et photo, 2 gâteau, 3 vœux et souvenirs */
+let tableau=0,tAuto,voeuFinal=false,bougiesPretes=false;
+function allerTableau(n){
+  if(n===tableau)return;
+  clearTimeout(tAuto);clearTimeout(tVoeu);if(n!==2){arreterMicro();$("etatMicro").hidden=true}
+  tableau=n;[1,2,3].forEach(i=>$("t"+i).hidden=i!==n);$("contenu").scrollTop=0;
+  [...$("chapitres").children].forEach((b,i)=>i===n-1?b.setAttribute("aria-current","step"):b.removeAttribute("aria-current"));
+  doux=n===3;
+  if(n===2){
+    apres(60,()=>$("gateau").classList.add("vu"));
+    if(!bougiesPretes){bougiesPretes=true;const l=$("bougies").querySelectorAll(".bougie");l.forEach((b,i)=>apres(500+i*Math.min(350,1800/l.length),()=>{if(!b.classList.contains("soufflee"))b.classList.add("allumee")}))}
+  }
+  if(n===3){apres(60,()=>{$("blocVoeu").classList.add("vu");$("signature").classList.add("vu")});montrerVoeu(voeuFinal?liste.length-1:0);voeuFinal=false}
+  boutons();
+}
+function boutons(){
+  $("versGateau").hidden=tableau!==1;
+  $("souffler").hidden=tableau!==2||souffle;
+  $("versVoeux").hidden=tableau!==2||!souffle;
+  $("micro").hidden=tableau!==2||souffle||!microPossible;
+  $("merci").hidden=tableau!==3||!C.whatsapp;
+  $("souvenirs").hidden=tableau!==3||C.photos.length<2;
+}
+$("versGateau").onclick=()=>allerTableau(2);
+$("versVoeux").onclick=()=>allerTableau(3);
+[...$("chapitres").children].forEach((b,i)=>b.onclick=()=>allerTableau(i+1));
 /* Bougies : une par année (30 max., sur plusieurs rangs) ou en chiffres */
 function poserBougies(c=C,gateau=$("gateau")){
   const age=+c.age||0,zone=gateau.querySelector(".bougies");let mode=c.bougies;
@@ -575,12 +697,17 @@ function poserBougies(c=C,gateau=$("gateau")){
   zone.className="bougies"+(mode==="chiffres"?" chiffres":serre?" serre":"");
   zone.replaceChildren(...rangs);
   gateau.classList.toggle("geant",serre);
-  const haut=(rangs.length-1)*29;
-  gateau.querySelector(".dessus").style.height=haut+20+"px";
-  gateau.style.marginTop=mode==="chiffres"?"22px":haut+"px";
+  /* Le dessus du gâteau s'adapte au nombre de rangs */
+  const recul=(rangs.length-1)*29,centre=104+recul/2,h=serre?recul+(rangs.length>2?46:36):36,w=serre?240:138;
+  gateau.style.setProperty("--c",centre+"px");gateau.style.setProperty("--h",h+"px");
+  gateau.style.marginTop=(mode==="chiffres"?30:recul+8)+"px";
+  /* Coulures de glaçage le long du bord avant */
+  const longueurs=[13,7,18,9,15,6,17,10,12,8,16,7],nombre=serre?12:7,largeur=(serre?270:210);
+  gateau.querySelector(".gouttes").replaceChildren(...Array.from({length:nombre},(_,i)=>{const u=-.9+1.8*i/(nombre-1),d=document.createElement("i"),bord=centre-h/2*Math.sqrt(1-u*u),long=Math.min(longueurs[i],bord-58);
+    d.style.left=largeur/2+u*w/2+"px";d.style.bottom=bord-long+"px";d.style.height=Math.max(0,long+3)+"px";return d}));
 }
 function lancer(sansMusique){
-  remettre();$("accueil").hidden=true;$("scene").hidden=false;$("scene").scrollTop=0;$("son").hidden=false;libelleSon();fete=true;tBallon=0;tFusee=1.2;
+  remettre();$("accueil").hidden=true;$("scene").hidden=false;$("son").hidden=false;libelleSon();fete=true;tBallon=0;tFusee=1.2;
   if(sansMusique!==true)lancerMusique();
   explosion(W/2,H*.55,300,W>700?1100:800);apres(250,()=>{explosion(0,H*.8,90,900);explosion(W,H*.8,90,900)});apres(900,()=>pluie(120));
   for(let i=0;i<(calme?5:4);i++)ballon(calme?alea(H*.15,H*.9):H+alea(30,260));
@@ -588,24 +715,33 @@ function lancer(sansMusique){
   for(const mot of t("titre")){const m=document.createElement("span");m.className="mot";m.setAttribute("aria-hidden","true");
     for(const l of mot){const s=document.createElement("span");s.className="l";s.textContent=l;s.style.animationDelay=(.5+k++*.09)+"s, "+(2.4+k*.09)+"s";m.append(s)}$("titre").append(m," ")}
   const voir=(id,ms)=>apres(ms,()=>$(id).classList.add("vu"));
-  voir("photo",300);voir("nom",2100);voir("age",2500);voir("gateau",2900);
+  voir("photo",300);voir("nom",2100);voir("age",2500);voir("actions",1800);
   poserBougies();
-  const nb=$("bougies").querySelectorAll(".bougie").length;
-  $("bougies").querySelectorAll(".bougie").forEach((b,i)=>apres(3600+i*Math.min(350,1800/nb),()=>b.classList.add("allumee")));
-  liste=messages();$("points").replaceChildren(...liste.map((_,i)=>{const b=document.createElement("button");b.type="button";b.setAttribute("aria-label",t("message")+(i+1));b.onclick=()=>montrerVoeu(i);return b}));
-  apres(5400,()=>{$("blocVoeu").classList.add("vu");montrerVoeu(0)});
-  voir("signature",6200);voir("actions",6600);
-  $("souffler").textContent=t("souffler");$("souffler").hidden=false;
-  $("micro").hidden=!microPossible;$("micro").textContent=t("micro");
+  liste=messages();$("points").replaceChildren(...liste.map((_,i)=>point(i)));
+  allerTableau(1);
+  /* Passage automatique au gâteau, sauf si la personne a déjà navigué */
+  tAuto=setTimeout(()=>allerTableau(2),6000);
 }
-$("carte").onclick=()=>{if(verrouille){$("compte").animate([{translate:"0"},{translate:"-8px"},{translate:"8px"},{translate:"0"}],{duration:350});return}$("carte").classList.add("ouvre");explosion(W/2,H/2,60,500);try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch(e){}lancerMusique();setTimeout(()=>{$("carte").classList.remove("ouvre");lancer(true)},450)};
+function point(i){const b=document.createElement("button");b.type="button";b.setAttribute("aria-label",t("message")+(i+1));b.onclick=()=>montrerVoeu(i);return b}
+let ouverture=0;
+$("carte").onclick=()=>{
+  if(verrouille){$("compte").animate([{translate:"0"},{translate:"-8px"},{translate:"8px"},{translate:"0"}],{duration:350});return}
+  if(ouverture)return;
+  try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch(e){}
+  lancerMusique();$("carte").classList.add("ouvre");
+  const fin=()=>{ouverture=0;$("carte").classList.remove("ouvre");lancer(true)};
+  if(calme){ouverture=setTimeout(fin,150);return}
+  ouverture=setTimeout(()=>{const b=$("carte").querySelector(".cadeau").getBoundingClientRect();explosion(b.x+b.width/2,b.y+b.height/2,130,800);
+    ouverture=setTimeout(()=>{$("eclat").classList.add("actif");ouverture=setTimeout(fin,300)},400)},550);
+};
+function annulerOuverture(){clearTimeout(ouverture);ouverture=0;$("carte").classList.remove("ouvre");$("eclat").classList.remove("actif")}
 function eteindre(b){b.classList.remove("allumee");b.classList.add("soufflee")}
 function finale(){
-  if(souffle)return;souffle=true;arreterMicro();$("souffler").hidden=true;$("micro").hidden=true;$("etatMicro").hidden=true;
+  if(souffle||tableau!==2)return;souffle=true;bougiesPretes=true;arreterMicro();$("etatMicro").hidden=true;boutons();
   const restes=$("bougies").querySelectorAll(".bougie:not(.soufflee)");restes.forEach((b,i)=>apres(i*Math.min(160,900/restes.length),()=>eteindre(b)));
   apres(1100,()=>{explosion(W/2,H*.45,260,900);for(let i=0;i<5;i++)apres(i*220,()=>boom(alea(W*.15,W*.85),alea(H*.1,H*.5)));
-    clearTimeout(tVoeu);liste.push(t("voeu").replace("{n}",()=>C.prenom));
-    const b=document.createElement("button"),i=liste.length-1;b.type="button";b.setAttribute("aria-label",t("message")+(i+1));b.onclick=()=>montrerVoeu(i);$("points").append(b);montrerVoeu(i)});
+    liste.push(t("voeu").replace("{n}",()=>C.prenom));$("points").append(point(liste.length-1));voeuFinal=true;
+    if(tableau===3){montrerVoeu(liste.length-1);voeuFinal=false}else if(tableau===2)tAuto=setTimeout(()=>allerTableau(3),2600)});
 }
 $("souffler").onclick=finale;
 $("rejouer").onclick=()=>lancer();
@@ -654,7 +790,7 @@ $("prec").onclick=()=>montrerPhoto(vue-1);$("suiv").onclick=()=>montrerPhoto(vue
 addEventListener("keydown",e=>{if($("galerie").hidden)return;if(e.key==="Escape")fermerGalerie();if(e.key==="ArrowRight")montrerPhoto(vue+1);if(e.key==="ArrowLeft")montrerPhoto(vue-1)});
 /* Toucher un ballon l'éclate ; toucher ailleurs lance un feu d'artifice */
 $("scene").addEventListener("click",e=>{
-  if(e.target.closest("button,#voeu"))return;
+  if(e.target.closest("button,a,#voeu,#barre"))return;
   const i=ballons.findIndex(b=>Math.hypot(e.clientX-b.xr,e.clientY-b.y)<b.r*1.2);
   if(i>=0){const b=ballons.splice(i,1)[0];explosion(b.xr,b.y,45,420)}else boom(e.clientX,e.clientY);
 });
@@ -714,7 +850,7 @@ let bougiesVues="";
 function rafraichir(){
   if($("atelier").hidden)return;
   const o=lireForm(),c=nettoyer(o,medias());if(!o.prenom)c.prenom="Prénom";
-  document.documentElement.dataset.style=c.style;
+  document.documentElement.dataset.style=c.style;cocher();
   $("apTitre").textContent=t("titre",c).join(" ");$("apNom").textContent=c.prenom;
   $("apAge").hidden=!c.age;$("apAge").textContent=c.age+(c.age==="1"?t("an",c):t("ans",c));
   $("apMsg").textContent=messages(c)[0]||"";
@@ -769,6 +905,10 @@ $("image").onclick=async()=>{
 const PAIRES={ami:"amie",amie:"ami",maman:"papa",papa:"maman",frere:"soeur",soeur:"frere"};
 function accord(){const g=GENRE_FIXE[$("fR").value];if(g)$("fG").value=g}
 $("fR").onchange=accord;
+/* Vignettes de style : elles pilotent la liste « fS » */
+const VIGNETTES={chic:["Chic","radial-gradient(circle at 70% 30%,#f3c66a 18%,transparent 20%),linear-gradient(140deg,#35123f,#0e0616)"],fun:["Fun","radial-gradient(circle at 30% 60%,#ff4f9a 18%,transparent 20%),radial-gradient(circle at 70% 35%,#ffd52e 16%,transparent 18%),linear-gradient(140deg,#5a2be0,#180a52)"],romantique:["Romantique","radial-gradient(circle at 65% 40%,#b8326b 18%,transparent 20%),linear-gradient(140deg,#fff0f3,#f3b8d2)"],etoile:["Étoiles","radial-gradient(circle at 25% 30%,#fff 4%,transparent 7%),radial-gradient(circle at 70% 55%,#fff 6%,transparent 9%),radial-gradient(circle at 50% 75%,#a8dcff 3%,transparent 6%),linear-gradient(140deg,#1b3a7a,#040818)"],pagne:["Pagne","conic-gradient(from 45deg,#ffc62b 25%,#1fae6b 0 50%,#e23a3a 0 75%,#2f7de1 0) 0 0/20px 20px"]};
+for(const [v,[nom,fondV]] of Object.entries(VIGNETTES)){const b=document.createElement("button"),i=document.createElement("i");b.type="button";b.dataset.v=v;i.style.background=fondV;b.append(i,nom);b.onclick=()=>{$("fS").value=v;$("fS").dispatchEvent(new Event("change",{bubbles:true}))};$("styles").append(b)}
+function cocher(){for(const b of $("styles").children)b.setAttribute("aria-pressed",b.dataset.v===$("fS").value)}
 $("fG").onchange=()=>{const rel=$("fR").value;if(GENRE_FIXE[rel]&&GENRE_FIXE[rel]!==$("fG").value)$("fR").value=PAIRES[rel]};
 let rempli=false;
 function ouvrirAtelier(){
