@@ -38,14 +38,41 @@ HTML, CSS et JavaScript, sans bibliothèque externe et sans serveur applicatif.
 
 | Mode | Contenu | À faire |
 |---|---|---|
-| **Créer le lien** | Réglages seuls, lien court | Envoyer le message proposé |
+| **Créer le lien** | Réglages et textes ; photos et musique si l'envoi est activé | Envoyer le message proposé |
 | **Animation** | Vidéo de 5 s à joindre au message | Créer puis partager l'animation |
 | **Fichier complet** | Réglages, photos et musique | Ajouter `surprise-prenom.html` au dépôt, puis envoyer son adresse |
 | **Image d'aperçu** | Vignette WhatsApp (avec le fichier complet) | Ajouter `apercu-prenom.jpg` au même dossier |
 
+## Envoyer les photos et la musique avec le lien
+
+Un lien ne peut pas contenir des fichiers. Pour que la personne reçoive vos photos et votre musique, la page les dépose chez un hébergeur gratuit, [Cloudinary](https://cloudinary.com). Tant que ce n'est pas réglé, le formulaire vous prévient que le lien part sans elles.
+
+Activation, une seule fois :
+
+1. Créez un compte gratuit sur cloudinary.com et notez le **Cloud name** (tableau de bord).
+2. Dans les réglages (**Settings → Upload → Upload presets**), ajoutez un préréglage avec le mode **Unsigned**, enregistrez et notez son nom.
+3. Dans votre dépôt, ouvrez `hebergement.json`, touchez le crayon et remplissez les deux valeurs, puis **Commit changes** :
+
+```json
+{
+  "cloud": "votre_cloud_name",
+  "preset": "votre_preset"
+}
+```
+
+4. Attendez 1 à 2 minutes, actualisez le site, ajoutez une photo et une musique, créez le lien et ouvrez-le sur un autre téléphone.
+
+À savoir :
+
+- Les fichiers sont chiffrés sur votre appareil (AES-GCM). La clé se trouve seulement dans le lien : toute personne qui a le lien voit les fichiers.
+- Limites : 5 photos, musique de 7 Mo, 10 Mo au total.
+- Ces deux valeurs sont visibles par tous : quelqu'un pourrait déposer des fichiers sur votre compte. Surveillez votre consommation et supprimez le préréglage en cas d'abus.
+- Les fichiers restent dans votre compte (Media Library) jusqu'à ce que vous les supprimiez. Les liens concernés cessent alors d'afficher les photos et la musique.
+- Ne remplacez pas votre `hebergement.json` rempli par le fichier vide lors d'une mise à jour.
+
 ## Le lien court
 
-`…/#Awa~ob4~a45~sPaul` : le prénom, puis uniquement les réglages utiles (`o` options, `y` nouveaux styles, `a` âge, `s` signature, `m` message, `d` date, `w` WhatsApp). Les anciens liens `#v-…` restent valables.
+`…/#Awa~ob4~a45~sPaul` : le prénom, puis uniquement les réglages utiles (`o` options, `y` nouveaux styles, `a` âge, `s` signature, `m` message, `d` date, `w` WhatsApp, `k` clé et `f` fichier chiffré). Les anciens liens `#v-…` restent valables.
 
 L'image affichée sous un lien est `apercu.jpg`. Son adresse figure dans les balises `og:image` de `index.html` : **modifiez-la si vous renommez le dépôt**. Pour un titre et une image au nom de la personne, utilisez le fichier complet.
 
@@ -72,6 +99,7 @@ Après une modification, changez le numéro de version `CACHE` dans `sw.js`.
 |---|---|
 | `index.html` | L'application complète (styles, script et polices inclus) |
 | `sw.js` | Fonctionnement hors connexion |
+| `hebergement.json` | Envoi des photos et de la musique (vide = désactivé) |
 | `manifest.webmanifest`, `icone-*.png` | Installation sur l'écran d'accueil |
 | `apercu.jpg` | Image affichée quand le lien est partagé |
 | `capture-*.jpg` | Images de ce README |
@@ -79,16 +107,16 @@ Après une modification, changez le numéro de version `CACHE` dans `sw.js`.
 
 ## Sécurité et confidentialité
 
-- Aucune donnée n'est collectée ni envoyée par l'application. L'hébergeur peut tenir ses propres journaux.
+- L'application ne collecte aucune donnée. Si l'envoi des fichiers est activé, les photos et la musique, chiffrées, sont déposées chez Cloudinary à la création du lien. Les hébergeurs peuvent tenir leurs propres journaux.
 - Les valeurs lues dans le lien sont filtrées et les textes sont affichés avec `textContent`, jamais interprétés comme du HTML.
-- Le lien personnalisé ne peut pas imposer de photo ni de musique.
+- Un lien ne peut désigner qu'un fichier chiffré du compte réglé dans `hebergement.json`.
 - Les réglages du lien sont **encodés, pas chiffrés** : n'y mettez rien de confidentiel, numéro de téléphone compris si cela vous gêne.
 - Dans un dépôt public, les fichiers et photos ajoutés sont visibles par tous. Demandez l'accord des personnes concernées.
 - Le compte à rebours dépend de l'horloge de l'appareil et ne constitue pas une protection.
 
 ## Compatibilité
 
-Navigateurs récents. Le micro et l'installation demandent une adresse `https`. La sensibilité du micro varie selon les appareils.
+Navigateurs récents. Le micro et l'installation demandent une adresse `https`. Les photos et la musique envoyées avec le lien demandent une connexion à l'ouverture. La sensibilité du micro varie selon les appareils.
 
 ## Crédits
 

@@ -118,6 +118,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 @media(min-height:700px) and (min-width:380px){#t2 .gateau{zoom:1.25}}
 @media(max-width:359px){#t2 .gateau{zoom:1}}
 @media(max-height:520px){#t2{gap:6px}#t2 .gateau{zoom:1}}
+@media(max-height:420px){#t2 .gateau{zoom:.74}#t2.tableau{gap:0}#entete2{font-size:1.1rem;line-height:1.1}}
 #chapitres{position:absolute;z-index:2;left:max(10px,env(safe-area-inset-left,0px));top:calc(17px + env(safe-area-inset-top,0px));display:flex}
 #chapitres button{width:34px;height:28px;padding:11px 5px;border:0;background:none}
 #chapitres button::before{content:"";display:block;height:6px;border-radius:9px;background:var(--muted);opacity:.4}
@@ -199,6 +200,12 @@ h1 .l{display:inline-block;color:var(--accent);opacity:0;animation:lettre .8s cu
 #film{position:static;width:min(260px,100%);height:auto;border-radius:16px;pointer-events:auto}
 #atelier output{display:block;word-break:break-all;font-size:.8rem;padding:10px;border:1px dashed var(--line);border-radius:10px;user-select:all}
 #atelier p:empty{display:none}
+#atelier .retour,#atelier .note{padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+#atelier .note.alerte{border:2px solid #ffb020}
+#ecoute{width:100%;height:40px}
+#media,#avis{margin:0;padding:9px 16px;border-radius:16px;background:var(--panneau);font-size:.9rem;line-height:1.4;text-align:center;max-width:34em}
+#avis{position:fixed;z-index:5;left:50%;translate:-50% 0;top:calc(env(safe-area-inset-top,0px) + 62px);width:max-content;max-width:calc(100vw - 32px)}
+#carte.attend{cursor:progress}#carte.attend #ouvrir{opacity:.55}
 #atelier p{margin:0;font-size:.85rem;line-height:1.5;color:var(--muted)}
 #atelier fieldset{border:0;margin:0;padding:0;min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start}
 #atelier legend{padding:0;margin-bottom:12px;font-weight:600}
@@ -285,6 +292,8 @@ a.bouton,a.discret{text-decoration:none}
     <span class="bouton" id="ouvrir"></span>
     <span class="doigt" aria-hidden="true">👆</span>
   </button>
+  <p id="media" role="status" hidden></p>
+  <button id="reessayer" class="discret" type="button" hidden></button>
   <button id="perso" class="discret" type="button">Personnaliser la surprise</button>
   <button id="installer" class="discret" type="button" hidden>Installer l'application</button>
   <p id="astuce" hidden>Sur iPhone : bouton Partager de Safari, puis « Sur l'écran d'accueil ».</p>
@@ -313,6 +322,7 @@ a.bouton,a.discret{text-decoration:none}
       <div id="signature" class="etape" hidden></div>
     </div>
   </div>
+  <p id="avis" role="status" hidden></p>
   <div id="barre">
     <div id="actions" class="etape">
       <button id="versGateau" class="bouton principal" type="button"></button>
@@ -360,17 +370,21 @@ a.bouton,a.discret{text-decoration:none}
     </fieldset>
     <fieldset class="large pas" data-pas="2" hidden><legend>Souvenirs et options</legend>
       <label class="large zone"><b>📷 Ajouter des photos</b><small>5 au maximum, la première sert de portrait</small><input id="fP" type="file" accept="image/*" multiple></label>
+      <p class="large retour" id="etatPhotos" aria-live="polite" hidden></p>
       <div class="large" id="vignettes"></div>
-      <label class="large zone"><b>🎵 Choisir une musique</b><small>Facultatif, MP3 ou M4A, 4 Mo au maximum</small><input id="fS2" type="file" accept="audio/*"></label>
-      <div class="large actions" id="blocMusique" hidden><span id="nomMusique"></span><button class="discret" type="button" id="retirerMusique">Retirer la musique</button></div>
+      <label class="large zone"><b>🎵 Choisir une musique</b><small>Facultatif, MP3 ou M4A, 7 Mo au maximum (un MP3 plus lourd est raccourci)</small><input id="fS2" type="file" accept="audio/*,.mp3,.m4a,.aac,.ogg,.opus,.wav"></label>
+      <p class="large retour" id="etatSon" aria-live="polite" hidden></p>
+      <div class="large actions" id="blocMusique" hidden><span id="nomMusique"></span><audio id="ecoute" controls preload="metadata" aria-label="Écouter la musique choisie"></audio><button class="discret" type="button" id="retirerMusique">Retirer la musique</button></div>
+      <p class="large note" id="noteMedias" hidden></p>
       <label class="large">Ouverture autorisée à partir du (facultatif)<input id="fD" type="datetime-local"></label>
       <label class="large">Numéro WhatsApp pour le « merci », avec indicatif (facultatif)<input id="fW" type="tel" maxlength="20" placeholder="237 6XX XX XX XX"></label>
     </fieldset>
     <fieldset class="large pas" data-pas="3" hidden><legend>Partager</legend>
-      <p class="large">Le lien contient les réglages, mais ni les photos ni la musique. Pour les inclure, ou pour un aperçu WhatsApp personnalisé, téléchargez le fichier et l'image, puis hébergez les deux.</p>
+      <p class="large note" id="noteEnvoi"></p>
       <label class="large">Adresse de la page publiée<input id="fU" type="url" placeholder="Collez ici le lien de votre page"></label>
       <div class="large actions"><button class="bouton" type="submit">Créer le lien</button><button class="discret" type="button" id="telecharger">Télécharger le fichier complet</button><button class="discret" type="button" id="image">Télécharger l'image d'aperçu</button></div>
       <div class="large" id="resultat" hidden>
+        <p class="note alerte" id="alerte" role="alert" hidden></p>
         <output id="lien"></output>
         <label>Accroche qui donne envie d'ouvrir<select id="fAc"><option value="0">Colis mystère</option><option value="1">Devine ce qui se cache ici</option><option value="2">Rien que pour toi</option></select></label>
         <label>Message envoyé avec le lien (modifiable)<textarea id="fMsg" rows="3" maxlength="300"></textarea></label>
@@ -454,12 +468,13 @@ const PAR_RELATION_EN = {
 
 /* Textes de l'interface. Les paires [tu, vous] suivent le ton choisi. */
 const TEXTES = {
- fr:{versGateau:["Voir mon gâteau 🎂","Voir mon gâteau 🎂"],versVoeux:["Lire mes vœux 💌","Lire mes vœux 💌"],cMicro:"Micro",cSouvenirs:"Souvenirs",cRejouer:"Revoir",cRevenir:"Formulaire",chapitres:["Accueil","Gâteau","Vœux"],titre:["Joyeux","Anniversaire"],locale:"fr-FR",pour:"Pour ",surprise:["Une surprise t'attend…","Une surprise vous attend…"],ouvrir:["Clique ici pour ta surprise","Cliquez ici pour votre surprise"],
+ fr:{versGateau:["Voir mon gâteau 🎂","Voir mon gâteau 🎂"],versVoeux:["Lire mes vœux 💌","Lire mes vœux 💌"],
+  charge:"⏳ Préparation des photos et de la musique…",echec:["Les photos et la musique n'ont pas pu être chargées. Réessaie, ou ouvre la surprise sans elles.","Les photos et la musique n'ont pas pu être chargées. Réessayez, ou ouvrez la surprise sans elles."],reessayer:"Réessayer",avisSon:"La musique choisie ne peut pas être lue sur cet appareil. La mélodie intégrée la remplace.",cMicro:"Micro",cSouvenirs:"Souvenirs",cRejouer:"Revoir",cRevenir:"Formulaire",chapitres:["Accueil","Gâteau","Vœux"],titre:["Joyeux","Anniversaire"],locale:"fr-FR",pour:"Pour ",surprise:["Une surprise t'attend…","Une surprise vous attend…"],ouvrir:["Clique ici pour ta surprise","Cliquez ici pour votre surprise"],
   patience:["Patience, ta surprise s'ouvrira le ","Patientez, votre surprise s'ouvrira le "],unites:["jours","heures","min","sec"],an:" an",ans:" ans",de:"De la part de ",souffler:["Souffle les bougies","Soufflez les bougies"],micro:["Souffle au micro","Souffler au micro"],
   voir:"Voir les souvenirs",merci:"Répondre merci sur WhatsApp",rejouer:"Revoir la surprise",couper:"Couper la musique",activer:"Activer la musique",prec:"Précédente",suiv:"Suivante",fermer:"Fermer",souvenir:"Souvenir ",sur:" sur ",message:"Message ",photo:"Photo de ",
   voeu:["Que ton vœu se réalise, {n} !","Que votre vœu se réalise !"],attendre:"Les bougies s'allument encore, un instant.",pret:["Prépare-toi…","Préparez-vous…"],fort:["Souffle fort près du micro !","Soufflez fort près du micro !"],rien:"Rien détecté. Réessayez ou utilisez le bouton.",sansMicro:"Micro indisponible. Utilisez le bouton pour souffler.",
   ogTitre:"Une surprise pour {n} 🎁",ogTexte:["Clique pour découvrir ta surprise d'anniversaire.","Cliquez pour découvrir votre surprise d'anniversaire."],imgTitre:"Une surprise pour {n}",imgTexte:["Clique pour l'ouvrir","Cliquez pour l'ouvrir"]},
- en:{versGateau:"See my cake 🎂",versVoeux:"Read my wishes 💌",cMicro:"Mic",cSouvenirs:"Memories",cRejouer:"Replay",cRevenir:"Edit",chapitres:["Welcome","Cake","Wishes"],titre:["Happy","Birthday"],locale:"en-GB",pour:"For ",surprise:"A surprise is waiting for you…",ouvrir:"Click here for your surprise",
+ en:{versGateau:"See my cake 🎂",versVoeux:"Read my wishes 💌",charge:"⏳ Getting the photos and music ready…",echec:"The photos and music could not be loaded. Try again, or open the surprise without them.",reessayer:"Try again",avisSon:"The chosen music cannot be played on this device. The built-in tune replaces it.",cMicro:"Mic",cSouvenirs:"Memories",cRejouer:"Replay",cRevenir:"Edit",chapitres:["Welcome","Cake","Wishes"],titre:["Happy","Birthday"],locale:"en-GB",pour:"For ",surprise:"A surprise is waiting for you…",ouvrir:"Click here for your surprise",
   patience:"Hold on, your surprise opens on ",unites:["days","hours","min","sec"],an:" year old",ans:" years old",de:"With love from ",souffler:"Blow out the candles",micro:"Blow into the mic",
   voir:"See the memories",merci:"Say thank you on WhatsApp",rejouer:"Replay the surprise",couper:"Mute music",activer:"Play music",prec:"Previous",suiv:"Next",fermer:"Close",souvenir:"Memory ",sur:" of ",message:"Message ",photo:"Photo of ",
   voeu:"May your wish come true, {n}!",attendre:"The candles are still lighting up, one moment.",pret:"Get ready…",fort:"Blow hard near the mic!",rien:"Nothing detected. Try again or use the button.",sansMicro:"Microphone unavailable. Use the button instead.",
@@ -502,7 +517,7 @@ function allonger(h){
     const o={prenom:dec(nom),age:"",signature:"",messages:[],date:0,whatsapp:""};let n=0,plus="";
     for(const x of reste){const k=x[0],v=x.slice(1);
       if(k==="o")n=parseInt(v,36)||0;else if(k==="y")plus=STYLES_PLUS[+v]||"";else if(k==="a")o.age=dec(v);else if(k==="s")o.signature=dec(v);else if(k==="m")o.messages.push(dec(v));
-      else if(k==="d")o.date=(parseInt(v,36)||0)*60000;else if(k==="w")o.whatsapp=String(parseInt(v,36)||"")}
+      else if(k==="d")o.date=(parseInt(v,36)||0)*60000;else if(k==="w")o.whatsapp=String(parseInt(v,36)||"");else if(k==="k")o.cle=v;else if(k==="f")o.media=v}
     for(let i=CHOIX.length-1;i>=0;i--){const [k,l]=CHOIX[i];o[k]=l[n%l.length];n=Math.floor(n/l.length)}
     if(plus)o.style=plus;
     return o;
@@ -511,12 +526,12 @@ function allonger(h){
 /* Lit un lien court, ou un ancien lien #v-… (toujours accepté) */
 const lireLien=h=>h.startsWith("#v-")?decoder(h):allonger(h);
 const photoValide=x=>typeof x==="string"&&(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(x)||/^[\w\- .\/]+\.(jpe?g|png|webp|gif)$/i.test(x));
-function numero(x){let n=String(x??"").replace(/\D/g,"").replace(/^00/,"");if(/^6\d{8}$/.test(n))n="237"+n;return n.length>=8&&n.length<=15?n:""}
+function numero(x){let n=String(x??"").replace(/\D/g,"").replace(/^00/,"");if(/^6\d{8}$/.test(n))n="237"+n;return n[0]!=="0"&&n.length>=8&&n.length<=15?n:""}
 function instant(x){const t=typeof x==="number"?x:x?new Date(x).getTime():0;return Number.isFinite(t)&&t>0?t:0}
 /* photos et musique : fournies à part, jamais lues depuis le lien */
 function nettoyer(o,medias){
   const c={...CONFIG}, txt=(x,n)=>String(x??"").slice(0,n);
-  if(o){c.prenom=txt(o.prenom,30)||c.prenom;if(Object.hasOwn(RELATIONS,o.relation))c.relation=o.relation;c.genre=o.genre==="m"?"m":"f";if(Object.hasOwn(TONS,o.ton))c.ton=o.ton;if(STYLES.includes(o.style))c.style=o.style;c.age=txt(o.age,3);c.signature=txt(o.signature,40);c.messages=Array.isArray(o.messages)?o.messages.slice(0,10).map(m=>txt(m,600)):[];c.date=o.date;c.whatsapp=o.whatsapp;c.bougies=o.bougies;c.langue=o.langue}
+  if(o){c.prenom=txt(o.prenom,30)||c.prenom;if(Object.hasOwn(RELATIONS,o.relation))c.relation=o.relation;c.genre=o.genre==="m"?"m":"f";if(Object.hasOwn(TONS,o.ton))c.ton=o.ton;if(STYLES.includes(o.style))c.style=o.style;c.age=txt(o.age,3);c.signature=txt(o.signature,40);c.messages=Array.isArray(o.messages)?o.messages.slice(0,20).map(m=>txt(m,600)):[];c.date=o.date;c.whatsapp=o.whatsapp;c.bougies=o.bougies;c.langue=o.langue}
   c.langue=c.langue==="en"?"en":"fr";if(!["auto","nombre","chiffres","cinq"].includes(c.bougies))c.bougies="auto";c.age=String(c.age).replace(/\D/g,"").slice(0,3);c.genre=GENRE_FIXE[c.relation]||c.genre;
   c.date=instant(c.date);c.whatsapp=numero(c.whatsapp);
   c.photos=(medias?.photos??(c.prenom===CONFIG.prenom?CONFIG.photos:[])).filter(photoValide).slice(0,5);
@@ -631,20 +646,22 @@ function jouerBoite(){
   tMusique=setTimeout(jouerBoite,(t-audio.currentTime+1.8)*1000);
 }
 function arreterMusique(){clearTimeout(tMusique);for(const o of notes){try{o.stop()}catch(e){}}if(piste){const p=piste;piste=null;p.pause()}if(gain){gain.disconnect();gain=null}}
+/* iPhone : le son reste audible même en mode silencieux (le bouton « Couper la musique » reste là) */
+function sessionAudio(type){try{if(navigator.audioSession)navigator.audioSession.type=type}catch(e){}}
 /* Appelée directement au clic : les téléphones l'exigent pour autoriser le son */
 function lancerMusique(boite){
-  arreterMusique();
+  arreterMusique();if(!boite)$("avis").hidden=true;sessionAudio("playback");
   try{
     if(C.musique&&!boite){const p=piste=new Audio(C.musique);p.loop=true;p.volume=.05;p.muted=muet;
       p.play().then(()=>{const monte=setInterval(()=>{if(piste!==p||micro)return clearInterval(monte);p.volume=Math.min(.6,p.volume+.05);if(p.volume>=.6)clearInterval(monte)},200)})
-      .catch(()=>{if(piste===p)lancerMusique(true)});return}
+      .catch(e=>{if(piste!==p||e.name==="AbortError")return;lancerMusique(true);$("avis").textContent=t("avisSon");$("avis").hidden=false;setTimeout(()=>$("avis").hidden=true,9000)});return}
     audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume();
     gain=audio.createGain();gain.gain.setValueAtTime(.0001,audio.currentTime);gain.gain.exponentialRampToValueAtTime(muet?.0001:.8,audio.currentTime+2.5);gain.connect(audio.destination);jouerBoite();
   }catch(e){}
 }
 function libelleSon(){$("son").textContent=muet?t("activer"):t("couper");$("son").setAttribute("aria-pressed",muet)}
 $("son").onclick=()=>{muet=!muet;if(piste)piste.muted=muet;if(gain){gain.gain.cancelScheduledValues(audio.currentTime);gain.gain.setValueAtTime(muet?.0001:.8,audio.currentTime)}libelleSon()};
-document.addEventListener("visibilitychange",()=>{if(audio){document.hidden?audio.suspend():audio.resume()}if(piste){document.hidden?piste.pause():piste.play().catch(()=>{})}});
+document.addEventListener("visibilitychange",()=>{if(audio){document.hidden?audio.suspend():audio.resume()}if(piste){if(document.hidden)piste.pause();else if(!micro)piste.play().catch(()=>{})}});
 
 /* ---------- Séquence ---------- */
 let attentes=[],tVoeu,liste=[],courant=0,souffle=false;
@@ -725,6 +742,7 @@ function lancer(sansMusique){
 function point(i){const b=document.createElement("button");b.type="button";b.setAttribute("aria-label",t("message")+(i+1));b.onclick=()=>montrerVoeu(i);return b}
 let ouverture=0;
 $("carte").onclick=()=>{
+  if(attenteMedias){$("media").animate([{scale:"1"},{scale:"1.06"},{scale:"1"}],{duration:300});return}
   if(verrouille){$("compte").animate([{translate:"0"},{translate:"-8px"},{translate:"8px"},{translate:"0"}],{duration:350});return}
   if(ouverture)return;
   try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch(e){}
@@ -751,12 +769,13 @@ const autonome=window.self===window.top;
 const microPossible=autonome&&isSecureContext&&!!navigator.mediaDevices?.getUserMedia;
 let micro=null;
 function volume(v){if(piste){if(v){piste.volume=.6;piste.play().catch(()=>{})}else piste.pause()}if(gain&&!muet){gain.gain.cancelScheduledValues(audio.currentTime);gain.gain.setTargetAtTime(Math.max(.0001,.8*v),audio.currentTime,.05)}}
-function arreterMicro(){if(!micro)return;clearInterval(micro.boucle);micro.flux?.getTracks().forEach(t=>t.stop());micro.source?.disconnect();micro=null;volume(1)}
+function arreterMicro(){if(!micro)return;clearInterval(micro.boucle);micro.flux?.getTracks().forEach(t=>t.stop());micro.source?.disconnect();micro=null;sessionAudio("playback");volume(1)}
 const dire=t=>{$("etatMicro").hidden=false;$("etatMicro").textContent=t};
 $("micro").onclick=async()=>{
   if(micro||souffle)return;
   if($("bougies").querySelector(".bougie:not(.allumee):not(.soufflee)")){dire(t("attendre"));return}
   const moi=micro={};
+  sessionAudio("play-and-record");
   try{
     const flux=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
     if(micro!==moi){flux.getTracks().forEach(t=>t.stop());return}
@@ -777,6 +796,14 @@ $("micro").onclick=async()=>{
   }catch(e){arreterMicro();dire(t("sansMicro"))}
 };
 
+/* ---------- Formulaire et galerie : le bouton Retour du téléphone les ferme sans quitter la page ---------- */
+try{if(history.state?.couche)history.replaceState(null,"")}catch(e){}
+function ouvrirCouche(nom){if(autonome&&history.state?.couche!==nom)try{history.pushState({couche:nom},"")}catch(e){}}
+function quitterCouche(nom){if(autonome&&history.state?.couche===nom)history.back()}
+/* Ce qui est derrière une fenêtre ouverte ne reçoit plus le clavier ni les touches */
+function inerte(){const o=!$("atelier").hidden||!$("galerie").hidden;for(const i of ["accueil","scene","son"])$(i).inert=o}
+addEventListener("popstate",()=>{const c=history.state?.couche;if(!$("galerie").hidden&&c!=="galerie")fermerGalerie();if(!$("atelier").hidden&&c!=="atelier")fermer()});
+
 /* ---------- Galerie de souvenirs ---------- */
 let vue=0,tGal;
 function montrerPhoto(i){
@@ -784,8 +811,8 @@ function montrerPhoto(i){
   f.firstElementChild.src=C.photos[vue];f.firstElementChild.alt=t("souvenir")+(vue+1);f.lastElementChild.textContent=t("souvenir")+(vue+1)+t("sur")+n;
   clearTimeout(tGal);tGal=setTimeout(()=>montrerPhoto(vue+1),4500);
 }
-function fermerGalerie(){clearTimeout(tGal);$("galerie").hidden=true}
-$("souvenirs").onclick=()=>{$("galerie").hidden=false;montrerPhoto(0);$("suiv").focus()};
+function fermerGalerie(){clearTimeout(tGal);if($("galerie").hidden)return;$("galerie").hidden=true;inerte();quitterCouche("galerie")}
+$("souvenirs").onclick=()=>{$("galerie").hidden=false;ouvrirCouche("galerie");inerte();montrerPhoto(0);$("suiv").focus()};
 $("prec").onclick=()=>montrerPhoto(vue-1);$("suiv").onclick=()=>montrerPhoto(vue+1);$("fermerGal").onclick=fermerGalerie;
 addEventListener("keydown",e=>{if($("galerie").hidden)return;if(e.key==="Escape")fermerGalerie();if(e.key==="ArrowRight")montrerPhoto(vue+1);if(e.key==="ArrowLeft")montrerPhoto(vue-1)});
 /* Toucher un ballon l'éclate ; toucher ailleurs lance un feu d'artifice */
@@ -799,35 +826,49 @@ $("voeu").onclick=()=>montrerVoeu(courant+1);
 /* ---------- Atelier ---------- */
 for(const [v,n] of Object.entries(RELATIONS))$("fR").add(new Option(n,v));
 const champs={bougies:"fB",langue:"fL",prenom:"fN",relation:"fR",genre:"fG",ton:"fT",style:"fS",age:"fA",signature:"fF",whatsapp:"fW"};
-let photos=[],musique="",nomMusique="",chargement=false;
+let photos=[],musique="",nomMusique="",chargements=0,choixSon=0,version=0;
 function lireForm(){const o={};for(const k in champs)o[k]=$(champs[k]).value.trim();o.date=instant($("fD").value);o.messages=$("fM").value.split("\n").map(s=>s.trim()).filter(Boolean);return o}
 function dateLocale(t){return t?new Date(t-new Date(t).getTimezoneOffset()*60000).toISOString().slice(0,16):""}
-function vignettes(){$("vignettes").replaceChildren(...photos.map((src,i)=>{const b=document.createElement("button"),im=new Image(),x=document.createElement("span");b.type="button";b.setAttribute("aria-label","Retirer la photo "+(i+1));im.src=src;im.alt="";x.textContent="×";b.append(im,x);b.onclick=()=>{photos.splice(i,1);vignettes()};return b}));rafraichir()}
+function vignettes(){$("vignettes").replaceChildren(...photos.map((src,i)=>{const b=document.createElement("button"),im=new Image(),x=document.createElement("span");b.type="button";b.setAttribute("aria-label","Retirer la photo "+(i+1));im.src=src;im.alt="";x.textContent="×";b.append(im,x);b.onclick=()=>{photos.splice(i,1);$("etatPhotos").hidden=true;vignettes();mediasChanges()};return b}));rafraichir()}
 /* Réduit chaque photo (1000 px max, JPEG) pour garder un fichier léger */
 function reduire(f){return new Promise((ok,non)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",.8))};im.onerror=()=>{URL.revokeObjectURL(u);non()};im.src=u})}
+function retour(id,texte){$(id).textContent=texte;$(id).hidden=!texte;if(texte)$(id).scrollIntoView({block:"nearest"})}
 $("fP").onchange=async()=>{
-  const fichiers=[...$("fP").files];$("fP").value="";chargement=true;let rates=0,trop=0;
-  for(const f of fichiers){if(photos.length>=5){trop++;continue}try{photos.push(await reduire(f))}catch(e){rates++}vignettes()}
-  chargement=false;$("etat").textContent=photos.length+" photo(s) prête(s)."+(trop?" "+trop+" ignorée(s) : 5 au maximum.":"")+(rates?" "+rates+" illisible(s) : utilisez le format JPEG ou PNG.":"");
+  const fichiers=[...$("fP").files];$("fP").value="";if(!fichiers.length)return;
+  chargements++;mediasChanges();retour("etatPhotos","⏳ Préparation des photos…");let rates=0,trop=0;
+  for(const f of fichiers){if(photos.length>=5){trop++;continue}try{const p=await reduire(f);if(photos.length<5)photos.push(p);else trop++}catch(e){rates++}vignettes()}
+  chargements--;mediasChanges();
+  retour("etatPhotos",(photos.length?"✅ "+photos.length+" photo(s) prête(s).":"")+(trop?" "+trop+" ignorée(s) : 5 au maximum.":"")+(rates?" ⚠️ "+rates+" illisible(s) : utilisez le format JPEG ou PNG.":""));
 };
-function etatMusique(){$("blocMusique").hidden=!musique;$("nomMusique").textContent=nomMusique||"Musique enregistrée"}
+function etatMusique(){
+  $("blocMusique").hidden=!musique;$("nomMusique").textContent=nomMusique||"Musique enregistrée";
+  const a=$("ecoute");if(!musique){a.pause();a.removeAttribute("src");a.load()}else if(a.getAttribute("src")!==musique)a.src=musique;
+}
+/* Certains téléphones annoncent un type vide ou inexact : l'extension du nom fait foi */
+const TYPES_SON={mp3:"audio/mpeg",m4a:"audio/mp4",mp4:"audio/mp4",aac:"audio/aac",ogg:"audio/ogg",oga:"audio/ogg",opus:"audio/ogg",wav:"audio/wav",webm:"audio/webm"};
+function typeSon(f){const e=(f.name.split(".").pop()||"").toLowerCase(),t=(f.type||"").split(";")[0];return TYPES_SON[e]||(/^audio\/[\w.+-]+$/.test(t)?t:"audio/mpeg")}
+function lisible(blob){return new Promise((ok,non)=>{const a=new Audio(),u=URL.createObjectURL(blob),fin=bon=>{clearTimeout(d);a.onloadedmetadata=a.onerror=null;URL.revokeObjectURL(u);bon?ok():non()};
+  /* Certains iPhone ne préchargent pas le son : sans erreur au bout de 6 s, on fait confiance au format */
+  const d=setTimeout(()=>fin(!!a.canPlayType(blob.type)),6000);a.preload="metadata";a.onloadedmetadata=()=>fin(true);a.onerror=()=>fin(false);a.src=u;a.load()})}
 $("fS2").onchange=async()=>{
   const f=$("fS2").files[0];$("fS2").value="";if(!f)return;
-  if(f.size>4*1024*1024){$("etat").textContent="Musique trop lourde : 4 Mo au maximum. Choisissez un extrait plus court.";return}
-  chargement=true;
+  const moi=++choixSon,type=typeSon(f),long=f.size>MAX_SON;
+  if(long&&type!=="audio/mpeg"){retour("etatSon","⚠️ Musique trop lourde : 7 Mo au maximum. Choisissez un MP3 ou un extrait plus court."+(musique?" La musique précédente est conservée.":""));return}
+  chargements++;mediasChanges();retour("etatSon","⏳ Préparation de la musique…");
   try{
-    let u=await new Promise((ok,non)=>{const l=new FileReader();l.onload=()=>ok(l.result);l.onerror=non;l.readAsDataURL(f)});
+    const blob=new Blob([f.slice(0,MAX_SON)],{type});
+    await lisible(blob);
+    const u=await new Promise((ok,non)=>{const l=new FileReader();l.onload=()=>ok(l.result);l.onerror=non;l.readAsDataURL(blob)});
     if(!musiqueValide(u))throw 0;
-    await new Promise((ok,non)=>{const a=new Audio();a.onloadedmetadata=ok;a.onerror=non;setTimeout(non,8000);a.src=u});
-    musique=u;nomMusique=f.name;$("etat").textContent="Musique prête. Utilisez « Voir l'aperçu » pour l'écouter.";
-  }catch(e){$("etat").textContent="Ce fichier audio est illisible. Essayez un MP3."}
-  chargement=false;etatMusique();
+    if(moi===choixSon){musique=u;nomMusique=f.name;etatMusique();retour("etatSon",(long?"✅ Musique prête, raccourcie à 7 Mo.":"✅ Musique prête.")+" Écoutez-la avec le lecteur ci-dessous.")}
+  }catch(e){if(moi===choixSon)retour("etatSon","⚠️ Impossible de lire « "+f.name+" ». Choisissez un fichier MP3 ou M4A enregistré sur le téléphone."+(musique?" La musique précédente est conservée.":""))}
+  chargements--;mediasChanges();
 };
-$("retirerMusique").onclick=()=>{musique="";nomMusique="";etatMusique()};
+$("retirerMusique").onclick=()=>{choixSon++;musique="";nomMusique="";etatMusique();retour("etatSon","");mediasChanges()};
 const medias=()=>({photos,musique});
 /* Vérifie les étapes demandées et affiche la première qui contient une erreur */
 function valider(etapes=[0,1,2,3]){
-  if(chargement){$("etat").textContent="Les fichiers se chargent encore.";return false}
+  if(chargements){$("etat").textContent="Les fichiers se chargent encore.";return false}
   const w=$("fW");w.setCustomValidity(w.value.trim()&&!numero(w.value)?"Numéro invalide : 8 à 15 chiffres, avec l'indicatif du pays.":"");
   const n=$("fN");n.setCustomValidity(n.value.trim()?"":"Indiquez le prénom.");
   for(const i of etapes){const faux=[...document.querySelectorAll(".pas")[i].querySelectorAll("input,select,textarea")].find(x=>!x.checkValidity());
@@ -840,7 +881,7 @@ function allerA(i){
   document.querySelectorAll(".pas").forEach((f,k)=>f.hidden=k!==pas);
   document.querySelectorAll("#etapes button").forEach((b,k)=>k===pas?b.setAttribute("aria-current","step"):b.removeAttribute("aria-current"));
   $("ap").style.position=pas===3?"static":"";
-  $("reculer").disabled=pas===0;$("avancer").hidden=pas===3;
+  $("reculer").disabled=pas===0;$("avancer").hidden=pas===3;$("ecoute").pause();if(pas>=2)noteEnvoi();
 }
 document.querySelectorAll("#etapes button").forEach((b,k)=>b.onclick=()=>{if(k<=pas||valider([...Array(k).keys()]))allerA(k)});
 $("reculer").onclick=()=>allerA(pas-1);
@@ -858,7 +899,7 @@ function rafraichir(){
   $("apPhoto").hidden=!c.photos.length;if(c.photos.length)$("apPhoto").src=c.photos[0];
   const cle=c.age+"|"+c.bougies;if(cle!==bougiesVues){bougiesVues=cle;poserBougies(c,$("apGateau"));$("apGateau").querySelectorAll(".bougie").forEach(b=>b.classList.add("allumee"))}
 }
-const perime=e=>{if(!e.target.closest("#resultat")&&!$("resultat").hidden){$("resultat").hidden=true;oublierFilm()}};
+const perime=e=>{if(e.target.closest("#resultat"))return;version++;if(!$("resultat").hidden){$("resultat").hidden=true;oublierFilm()}};
 $("form").addEventListener("input",perime);$("form").addEventListener("change",perime);
 $("form").addEventListener("input",rafraichir);$("form").addEventListener("change",rafraichir);
 $("fW").oninput=()=>$("fW").setCustomValidity("");
@@ -918,24 +959,44 @@ function ouvrirAtelier(){
     if(!$("fU").value&&autonome&&location.protocol.startsWith("http"))$("fU").value=location.href.split("#")[0].replace(/\/index\.html$/i,"/");
     allerA(0);
   }
-  $("resultat").hidden=true;oublierFilm();$("atelier").hidden=false;vignettes();etatMusique();rafraichir();$("atelier").scrollTop=0;
+  $("resultat").hidden=true;oublierFilm();$("atelier").hidden=false;ouvrirCouche("atelier");inerte();vignettes();etatMusique();rafraichir();noteEnvoi();$("atelier").scrollTop=0;
 }
 $("perso").onclick=ouvrirAtelier;
 $("revenir").onclick=()=>{remettre();arreterMusique();fete=false;$("scene").hidden=true;$("son").hidden=true;$("accueil").hidden=false;$("revenir").hidden=true;appliquer();ouvrirAtelier()};
-function fermer(){oublierFilm();$("atelier").hidden=true;appliquer()}
+function fermer(){if($("atelier").hidden)return;version++;oublierFilm();$("ecoute").pause();$("atelier").hidden=true;inerte();quitterCouche("atelier");appliquer()}
 $("fermer").onclick=fermer;
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("atelier").hidden)fermer()});
 $("apercu").onclick=()=>{if(!valider())return;C=nettoyer(lireForm(),medias());fermer();lancer();$("revenir").hidden=false};
 let hashInterne="";
-$("form").onsubmit=e=>{
-  e.preventDefault();if(pas<3){$("avancer").click();return}if(!valider())return;C=nettoyer(lireForm(),medias());appliquer();
+let envoiEnCours=false,dernierColis=null;
+$("form").onsubmit=async e=>{
+  e.preventDefault();if(pas<3){$("avancer").click();return}if(envoiEnCours||!valider())return;C=nettoyer(lireForm(),medias());appliquer();
   /* L'aperçu publié n'accepte que des lettres, chiffres et tirets dans l'adresse : il garde l'ancien format */
-  const code=autonome?raccourcir(lireForm()):coder(lireForm()),base=$("fU").value.trim().split("#")[0].replace(/\/index\.html$/i,"/"),complet=base?base+"#"+code:"#"+code;
+  let code=autonome?raccourcir(lireForm()):coder(lireForm()),alerte="",avec=false;
+  const base=$("fU").value.trim().split("#")[0].replace(/\/index\.html$/i,"/"),prive=aDesMedias(),moi=++version,lesPhotos=[...photos],leSon=musique;
+  $("resultat").hidden=true;
+  if(prive&&autonome){
+    envoiEnCours=true;$("form").querySelector('[type="submit"]').disabled=true;
+    try{
+      const h=await lireHebergement();
+      if(!h)alerte="l'envoi des fichiers avec le lien n'est pas activé sur ce site.";
+      else{
+        const d=dernierColis,deja=d&&d.cloud===h.cloud&&d.son===leSon&&d.photos.join()===lesPhotos.join();
+        if(!deja){$("etat").textContent="⏳ Envoi des photos et de la musique… Gardez cette page ouverte.";dernierColis={cloud:h.cloud,son:leSon,photos:lesPhotos,...await deposer(h,lesPhotos,leSon)}}
+        code+="~k"+dernierColis.cle+"~f"+dernierColis.id;avec=true;
+      }
+    }catch(err){alerte="l'envoi a échoué ("+(err.message||"connexion impossible")+"). Vérifiez la connexion, puis touchez à nouveau « Créer le lien »."}
+    envoiEnCours=false;$("form").querySelector('[type="submit"]').disabled=false;
+    if(moi!==version){$("etat").textContent="Le formulaire a changé pendant l'envoi : touchez à nouveau « Créer le lien ».";return}
+  }else if(prive)alerte="cet aperçu ne peut pas envoyer de fichiers.";
+  const complet=base?base+"#"+code:"#"+code;
   if(!autonome){hashInterne="#"+code;try{location.hash=code}catch(err){}}
   montrerEnvoi(complet);
-  const note=musique.startsWith("data:")||photos.some(x=>x.startsWith("data:"))?" Les photos et la musique ajoutées ne sont pas dans ce lien.":"";
-  const ok=(base?"Lien copié. Envoyez-le à "+C.prenom+" avec le message ci-dessous.":"Code copié. Ajoutez-le à la fin du lien de votre page.")+note;
-  const non="Sélectionnez le texte ci-dessus pour le copier."+note;
+  $("alerte").hidden=!alerte;$("alerte").textContent=alerte?"⚠️ Ce lien ne contient PAS vos photos ni votre musique : "+alerte:"";
+  if(alerte)$("alerte").scrollIntoView({block:"nearest"});
+  const fait=avec?" Les photos et la musique l'accompagnent.":"";
+  const ok=alerte?"Lien copié, sans les photos ni la musique.":(base?"Lien copié. Envoyez-le à "+C.prenom+" avec le message ci-dessous.":"Code copié. Ajoutez-le à la fin du lien de votre page.")+fait;
+  const non="Lien prêt. Touchez « Copier le message » ou « Envoyer sur WhatsApp »."+fait;
   try{navigator.clipboard.writeText(complet).then(()=>$("etat").textContent=ok,()=>$("etat").textContent=non)}catch(err){$("etat").textContent=non}
 };
 
@@ -986,12 +1047,13 @@ $("filmer").onclick=async()=>{
   imageFilm(g,0,c,col);const type=typeVideo();let enregistreur=null,flux=null;const morceaux=[];
   if(type)try{flux=k.captureStream(30);enregistreur=new MediaRecorder(flux,{mimeType:type,videoBitsPerSecond:2500000});enregistreur.ondataavailable=e=>e.data.size&&morceaux.push(e.data);enregistreur.start()}catch(e){enregistreur=null}
   $("etat").textContent=enregistreur?"Création de l'animation (5 secondes)… Gardez cette page ouverte.":"Ce navigateur ne sait pas créer de vidéo. Voici l'animation à titre d'aperçu.";
-  const debut=performance.now();let cache=false;
+  const debut=performance.now();let cache=document.hidden;
+  const masque=()=>{if(document.hidden)cache=true};document.addEventListener("visibilitychange",masque);
   const pas_=ms=>{
-    if(moi!==tournage){if(enregistreur&&enregistreur.state!=="inactive")enregistreur.stop();flux?.getTracks().forEach(t=>t.stop());return}
+    if(moi!==tournage){document.removeEventListener("visibilitychange",masque);if(enregistreur&&enregistreur.state!=="inactive")enregistreur.stop();flux?.getTracks().forEach(t=>t.stop());return}
     cache=cache||document.hidden;const s=Math.max(0,(ms-debut)/1000);imageFilm(g,Math.min(s,5),c,col);
     if(s<5)return requestAnimationFrame(pas_);
-    $("filmer").disabled=false;if(!enregistreur)return;
+    document.removeEventListener("visibilitychange",masque);$("filmer").disabled=false;if(!enregistreur)return;
     enregistreur.onstop=()=>{flux.getTracks().forEach(t=>t.stop());if(moi!==tournage)return;
       if(cache){$("etat").textContent="La page a été masquée pendant la création. Recommencez.";return}
       const mime=type.split(";")[0],ext=mime.endsWith("mp4")?"mp4":"webm";video=new File(morceaux,"surprise-"+slug(c.prenom)+"."+ext,{type:mime});
@@ -1018,13 +1080,76 @@ addEventListener("beforeinstallprompt",e=>{e.preventDefault();invitation=e;$("in
 addEventListener("appinstalled",()=>{$("installer").hidden=true});
 $("installer").onclick=async()=>{if(!invitation)return;invitation.prompt();await invitation.userChoice;invitation=null;$("installer").hidden=true};
 
+/* ---------- Photos et musique envoyées avec le lien (hébergement facultatif, réglé dans hebergement.json) ----------
+   Les fichiers sont réunis en un colis chiffré dans le navigateur (AES-GCM). La clé reste dans le lien :
+   l'hébergeur ne reçoit qu'un contenu illisible. */
+const MAX_SON=7*1024*1024,MAX_COLIS=10*1024*1024;
+const aDesMedias=()=>musique.startsWith("data:")||photos.some(x=>x.startsWith("data:"));
+async function lireHebergement(){
+  if(!autonome||!location.protocol.startsWith("http")||!window.crypto?.subtle)return null;
+  try{const r=await avecDelai("hebergement.json",{cache:"no-store"},15000),h=r.ok?await r.json():null;
+    return h&&/^[\w-]{1,64}$/.test(h.cloud)&&/^[\w-]{1,128}$/.test(h.preset)?h:null}catch(e){return null}
+}
+async function avecDelai(url,options,ms,lire){const a=new AbortController(),d=setTimeout(()=>a.abort(),ms);
+  try{const r=await fetch(url,{...options,signal:a.signal});return lire?await lire(r):r}finally{if(lire)clearTimeout(d)}}
+const enB64=u=>{let s="";for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
+const deB64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const versUrl=s=>enB64(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const deUrl=s=>deB64(s.replace(/-/g,"+").replace(/_/g,"/"));
+async function deposer(h,lesPhotos,leSon){
+  const fichiers=[...lesPhotos,leSon].filter(x=>x.startsWith("data:")).map(u=>{const [tete,corps]=u.split(",");return [tete.slice(5,tete.indexOf(";")),deB64(corps)]});
+  const entete=new TextEncoder().encode(JSON.stringify({v:1,f:fichiers.map(([t,o])=>[t,o.length])})),taille=new Uint8Array(4);new DataView(taille.buffer).setUint32(0,entete.length);
+  const clair=new Uint8Array(await new Blob([taille,entete,...fichiers.map(f=>f[1])]).arrayBuffer());
+  const cle=await crypto.subtle.generateKey({name:"AES-GCM",length:128},true,["encrypt"]),iv=crypto.getRandomValues(new Uint8Array(12));
+  const colis=new Blob([iv,await crypto.subtle.encrypt({name:"AES-GCM",iv},cle,clair)]);
+  if(colis.size>MAX_COLIS)throw new Error("fichiers trop lourds : 10 Mo au total, choisissez une musique plus courte");
+  const d=new FormData();d.append("file",colis,"surprise.bin");d.append("upload_preset",h.preset);
+  let rep;try{rep=await avecDelai("https://api.cloudinary.com/v1_1/"+h.cloud+"/raw/upload",{method:"POST",body:d},180000,async r=>({ok:r.ok,j:await r.json().catch(()=>({}))}))}catch(e){throw new Error("connexion impossible")}
+  if(!rep.ok||!ID_COLIS.test(rep.j.public_id||""))throw new Error(rep.j.error?.message||"réponse inattendue de l'hébergeur");
+  return {id:rep.j.public_id,cle:versUrl(new Uint8Array(await crypto.subtle.exportKey("raw",cle)))};
+}
+const ID_COLIS=/^(?!.*\.\.)[\w\-][\w\-.\/]{0,180}$/;
+async function retirer(h,l){
+  if(!ID_COLIS.test(l.media)||!/^[\w-]{22}$/.test(l.cle))throw new Error("lien incomplet");
+  const tout=await avecDelai("https://res.cloudinary.com/"+h.cloud+"/raw/upload/"+l.media,{},60000,async r=>{if(!r.ok)throw new Error(r.status);return new Uint8Array(await r.arrayBuffer())});
+  const cle=await crypto.subtle.importKey("raw",deUrl(l.cle),"AES-GCM",false,["decrypt"]);
+  const clair=new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:tout.subarray(0,12)},cle,tout.subarray(12)));
+  const n=new DataView(clair.buffer).getUint32(0),e=JSON.parse(new TextDecoder().decode(clair.subarray(4,4+n)));
+  let p=4+n;const urls=e.f.map(([type,long])=>{const u="data:"+type+";base64,"+enB64(clair.subarray(p,p+long));p+=long;return u});
+  return {photos:urls.filter(photoValide).slice(0,5),musique:urls.find(musiqueValide)||""};
+}
+let attenteMedias=false,reception=0;
+function etatReception(cle){
+  attenteMedias=cle==="charge";$("carte").classList.toggle("attend",attenteMedias);
+  $("media").hidden=!cle;if(cle)$("media").textContent=t(cle);
+  $("reessayer").hidden=cle!=="echec";$("reessayer").textContent=t("reessayer");
+}
+async function recevoir(l){
+  const moi=++reception;if(!l?.media){etatReception("");return}
+  etatReception("charge");
+  try{const h=await lireHebergement();if(!h)throw new Error("hébergement");const m=await retirer(h,l);if(moi!==reception)return;
+    C.photos=m.photos;C.musique=m.musique;appliquer();etatReception("")}
+  catch(e){if(moi===reception)etatReception("echec")}
+}
+$("reessayer").onclick=()=>recevoir(lireLien(location.hash));
+/* Messages du formulaire : dire clairement ce qui partira avec le lien */
+async function noteEnvoi(){
+  const h=await lireHebergement(),a=aDesMedias(),n=$("noteEnvoi"),m=$("noteMedias");let texte;
+  if(!autonome)texte="Dans cet aperçu, les photos et la musique ne partent pas avec le lien. Utilisez le site publié.";
+  else if(h)texte=a?"✅ Vos photos et votre musique partiront avec le lien : elles sont chiffrées sur votre appareil, puis déposées en ligne chez Cloudinary quand vous touchez « Créer le lien ».":"Les photos et la musique que vous ajoutez partiront avec le lien.";
+  else texte=a?"⚠️ Avec le lien seul, la personne ne recevra NI vos photos NI votre musique : l'envoi des fichiers n'est pas encore activé sur ce site. Solution immédiate : « Télécharger le fichier complet », mettre ce fichier en ligne à côté de la page, puis envoyer son adresse.":"Le lien transporte les réglages et les textes. Les photos et la musique ne partiront avec lui qu'une fois l'envoi des fichiers activé (voir le guide du projet).";
+  n.textContent=texte;n.classList.toggle("alerte",a&&!h);
+  m.textContent=texte;m.hidden=!a;m.classList.toggle("alerte",a&&!h);
+}
+function mediasChanges(){version++;if(!$("resultat").hidden){$("resultat").hidden=true;oublierFilm()}noteEnvoi()}
+
 /* ---------- Démarrage ---------- */
 /* Priorité : réglages du lien, puis réglages enregistrés dans le fichier, puis CONFIG */
 function demarrer(){
   let f=null;try{f=JSON.parse($("reglages").textContent)}catch(e){}
   const l=lireLien(location.hash),o=l||f;
   C=nettoyer(o,f&&(!l||l.prenom===f.prenom)?{photos:f.photos||[],musique:f.musique||""}:undefined);$("perso").hidden=!!o;appliquer();
-  rempli=false;$("installer").hidden=!!o||!invitation;
+  rempli=false;$("installer").hidden=!!o||!invitation;recevoir(l);
   $("astuce").hidden=!(enLigne&&!o&&/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone);
 }
 addEventListener("hashchange",()=>{if(location.hash===hashInterne)return;remettre();arreterMusique();fete=false;$("scene").hidden=true;$("son").hidden=true;$("accueil").hidden=false;demarrer()});
