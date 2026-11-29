@@ -3,8 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta property="og:title" content="Une surprise t'attend…">
-<meta property="og:description" content="Clique pour découvrir ta surprise d'anniversaire.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="🎁 Une surprise t'attend… ouvre-la !">
+<meta property="og:description" content="👀 Quelqu'un a préparé quelque chose rien que pour toi. Touche pour découvrir ✨">
+<meta property="og:image" content="https://michelkamani202-alt.github.io/Anniversaire-/apercu.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <style>body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
 <title>Surprise d'anniversaire</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -63,6 +68,13 @@ canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 .bouton{display:inline-block;border:0;border-radius:99px;padding:13px 26px;font-weight:600;color:var(--btn-fg);background:linear-gradient(110deg,var(--accent),var(--accent2) 55%,var(--accent));background-size:200% 100%;animation:coule 4s linear infinite;box-shadow:0 8px 24px rgba(0,0,0,.22)}
 .discret{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:99px;padding:9px 18px;font-size:.92rem}
 #carte.ouvre{transform:scale(1.18);opacity:0;animation:none}
+.cadeau{isolation:isolate}
+.cadeau::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:220px;height:220px;margin:-110px;border-radius:50%;background:repeating-conic-gradient(var(--accent) 0 8deg,transparent 8deg 30deg);-webkit-mask:radial-gradient(closest-side,#000 25%,transparent);mask:radial-gradient(closest-side,#000 25%,transparent);opacity:.55;animation:rayons 9s linear infinite}
+.cadeau .couvercle,.cadeau .noeud{animation:saute 3.2s ease-in-out infinite}
+#carte .bouton{animation:coule 4s linear infinite,appel 1.5s ease-out infinite}
+.doigt{display:block;height:34px;margin:10px 0 -14px;font-size:1.8rem;animation:touche 1.5s ease-in-out infinite}
+#carte[aria-disabled="true"] .doigt{display:none}
+#carte[aria-disabled="true"] .cadeau::before{opacity:.2}
 
 /* ---------- Scène ---------- */
 #scene{position:fixed;inset:0;z-index:3;overflow-y:auto;overflow-x:hidden}
@@ -127,6 +139,9 @@ h1 .l{display:inline-block;color:var(--accent);opacity:0;animation:lettre .8s cu
 #atelier label{display:flex;flex-direction:column;gap:5px;font-size:.85rem;color:var(--muted);min-width:0}
 #atelier .large{grid-column:1/-1}
 #atelier input,#atelier select,#atelier textarea{width:100%;min-width:0;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--fg)}
+#resultat:not([hidden]){display:grid;gap:12px}
+#blocFilm{display:grid;gap:10px;justify-items:center}
+#film{position:static;width:min(260px,100%);height:auto;border-radius:16px;pointer-events:auto}
 #atelier output{display:block;word-break:break-all;font-size:.8rem;padding:10px;border:1px dashed var(--line);border-radius:10px;user-select:all}
 #atelier p:empty{display:none}
 #atelier p{margin:0;font-size:.85rem;line-height:1.5;color:var(--muted)}
@@ -175,6 +190,10 @@ a.bouton,a.discret{text-decoration:none}
 #vignettes img{width:100%;height:100%;object-fit:cover;display:block}
 #vignettes span{position:absolute;right:2px;top:2px;width:18px;height:18px;border-radius:50%;background:#000a;color:#fff;font-size:13px;line-height:17px}
 @keyframes flotte{50%{translate:0 -9px}}
+@keyframes rayons{to{rotate:360deg}}
+@keyframes saute{0%,68%,100%{translate:0 0}78%{translate:0 -15px}86%{translate:0 0}91%{translate:0 -6px}}
+@keyframes appel{0%{box-shadow:0 0 0 0 var(--accent)}70%,100%{box-shadow:0 0 0 14px transparent}}
+@keyframes touche{0%,100%{translate:0 7px;scale:1}50%{translate:0 -3px;scale:.9}}
 @keyframes brillance{0%,35%{left:-60%}75%,100%{left:150%}}
 @keyframes remue{0%,70%,100%{rotate:0deg}76%{rotate:-7deg}82%{rotate:6deg}88%{rotate:-3deg}}
 @keyframes coule{to{background-position:-200% 0}}
@@ -197,6 +216,7 @@ a.bouton,a.discret{text-decoration:none}
     <span class="invite" id="invite"></span>
     <span id="compte" hidden><span><b></b>jours</span><span><b></b>heures</span><span><b></b>min</span><span><b></b>sec</span></span>
     <span class="bouton" id="ouvrir"></span>
+    <span class="doigt" aria-hidden="true">👆</span>
   </button>
   <button id="perso" class="discret" type="button">Personnaliser la surprise</button>
   <button id="installer" class="discret" type="button" hidden>Installer l'application</button>
@@ -267,7 +287,17 @@ a.bouton,a.discret{text-decoration:none}
       <p class="large">Le lien contient les réglages, mais ni les photos ni la musique. Pour les inclure, ou pour un aperçu WhatsApp personnalisé, téléchargez le fichier et l'image, puis hébergez les deux.</p>
       <label class="large">Adresse de la page publiée<input id="fU" type="url" placeholder="Collez ici le lien de votre page"></label>
       <div class="large actions"><button class="bouton" type="submit">Créer le lien</button><button class="discret" type="button" id="telecharger">Télécharger le fichier complet</button><button class="discret" type="button" id="image">Télécharger l'image d'aperçu</button></div>
-      <div class="large" id="resultat" hidden><output id="lien"></output></div>
+      <div class="large" id="resultat" hidden>
+        <output id="lien"></output>
+        <label>Accroche qui donne envie d'ouvrir<select id="fAc"><option value="0">Colis mystère</option><option value="1">Devine ce qui se cache ici</option><option value="2">Rien que pour toi</option></select></label>
+        <label>Message envoyé avec le lien (modifiable)<textarea id="fMsg" rows="3" maxlength="300"></textarea></label>
+        <div class="actions"><a class="bouton" id="envoyer" target="_blank" rel="noopener">Envoyer sur WhatsApp</a><button class="discret" type="button" id="copier">Copier le message</button></div>
+        <div id="blocFilm">
+          <button class="discret" type="button" id="filmer">Créer l'animation à envoyer</button>
+          <canvas id="film" width="720" height="720" hidden aria-label="Animation de la surprise"></canvas>
+          <div class="actions"><button class="bouton" type="button" id="partager" hidden>Partager l'animation</button><button class="discret" type="button" id="garder" hidden>Télécharger l'animation</button></div>
+        </div>
+      </div>
     </fieldset>
     <p class="large" id="etat" aria-live="polite"></p>
     <div class="large actions nav"><button class="discret" type="button" id="reculer">Retour</button><button class="discret" type="button" id="apercu">Voir l'animation</button><button class="bouton" type="button" id="avancer">Suivant</button></div>
@@ -364,6 +394,36 @@ const A32 = "abcdefghijklmnopqrstuvwxyz234567";
 function coder(o){let bits=0,v=0,s="";for(const b of new TextEncoder().encode(JSON.stringify(o))){v=((v<<8)|b)&4095;bits+=8;while(bits>=5){bits-=5;s+=A32[(v>>bits)&31]}}if(bits)s+=A32[(v<<(5-bits))&31];return "v-"+s}
 function decoder(h){if(!h.startsWith("#v-"))return null;try{let bits=0,v=0;const out=[];for(const c of h.slice(3)){const i=A32.indexOf(c);if(i<0)return null;v=((v<<5)|i)&4095;bits+=5;if(bits>=8){bits-=8;out.push((v>>bits)&255)}}const o=JSON.parse(new TextDecoder().decode(new Uint8Array(out)));return o&&typeof o==="object"?o:null}catch(e){return null}}
 const musiqueValide=x=>typeof x==="string"&&(/^data:(audio\/[\w.+-]+|video\/mp4);base64,[A-Za-z0-9+\/=]+$/.test(x)||/^[\w\- .\/]+\.(mp3|m4a|aac|ogg|wav)$/i.test(x));
+/* ---------- Lien court : #Prénom~oXX~a25~sPaul (seuls les réglages utiles) ---------- */
+const CHOIX=[["relation",["amie","ami","maman","papa","frere","soeur","conjoint","collegue","proche"]],["genre",["f","m"]],["ton",["affectueux","drole","tendre","solennel"]],["style",["chic","fun","romantique"]],["langue",["fr","en"]],["bougies",["auto","nombre","chiffres","cinq"]]];
+/* Encode aussi la ponctuation, qu'une messagerie pourrait couper en fin de lien */
+const enc=s=>encodeURIComponent(String(s).toWellFormed?String(s).toWellFormed():String(s)).replace(/[_~.!'()*]/g,c=>"%"+c.charCodeAt(0).toString(16).toUpperCase()).replace(/%20/g,"_");
+const dec=s=>decodeURIComponent(s.replace(/_/g,"%20"));
+function raccourcir(o){
+  let n=0;for(const [k,l] of CHOIX)n=n*l.length+Math.max(0,l.indexOf(o[k]));
+  const m=[enc(o.prenom).replace(/^v-/,"v%2D")];
+  if(n)m.push("o"+n.toString(36));
+  if(o.age)m.push("a"+enc(o.age));
+  if(o.signature)m.push("s"+enc(o.signature));
+  const date=instant(o.date),tel=numero(o.whatsapp);
+  if(date)m.push("d"+Math.round(date/60000).toString(36));
+  if(tel)m.push("w"+Number(tel).toString(36));
+  for(const x of o.messages||[])m.push("m"+enc(x));
+  return m.join("~");
+}
+function allonger(h){
+  try{
+    const [nom,...reste]=h.slice(1).split("~");if(!nom)return null;
+    const o={prenom:dec(nom),age:"",signature:"",messages:[],date:0,whatsapp:""};let n=0;
+    for(const x of reste){const k=x[0],v=x.slice(1);
+      if(k==="o")n=parseInt(v,36)||0;else if(k==="a")o.age=dec(v);else if(k==="s")o.signature=dec(v);else if(k==="m")o.messages.push(dec(v));
+      else if(k==="d")o.date=(parseInt(v,36)||0)*60000;else if(k==="w")o.whatsapp=String(parseInt(v,36)||"")}
+    for(let i=CHOIX.length-1;i>=0;i--){const [k,l]=CHOIX[i];o[k]=l[n%l.length];n=Math.floor(n/l.length)}
+    return o;
+  }catch(e){return null}
+}
+/* Lit un lien court, ou un ancien lien #v-… (toujours accepté) */
+const lireLien=h=>h.startsWith("#v-")?decoder(h):allonger(h);
 const photoValide=x=>typeof x==="string"&&(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(x)||/^[\w\- .\/]+\.(jpe?g|png|webp|gif)$/i.test(x));
 function numero(x){let n=String(x??"").replace(/\D/g,"").replace(/^00/,"");if(/^6\d{8}$/.test(n))n="237"+n;return n.length>=8&&n.length<=15?n:""}
 function instant(x){const t=typeof x==="number"?x:x?new Date(x).getTime():0;return Number.isFinite(t)&&t>0?t:0}
@@ -643,6 +703,7 @@ function allerA(i){
   pas=Math.max(0,Math.min(3,i));
   document.querySelectorAll(".pas").forEach((f,k)=>f.hidden=k!==pas);
   document.querySelectorAll("#etapes button").forEach((b,k)=>k===pas?b.setAttribute("aria-current","step"):b.removeAttribute("aria-current"));
+  $("ap").style.position=pas===3?"static":"";
   $("reculer").disabled=pas===0;$("avancer").hidden=pas===3;
 }
 document.querySelectorAll("#etapes button").forEach((b,k)=>b.onclick=()=>{if(k<=pas||valider([...Array(k).keys()]))allerA(k)});
@@ -661,6 +722,8 @@ function rafraichir(){
   $("apPhoto").hidden=!c.photos.length;if(c.photos.length)$("apPhoto").src=c.photos[0];
   const cle=c.age+"|"+c.bougies;if(cle!==bougiesVues){bougiesVues=cle;poserBougies(c,$("apGateau"));$("apGateau").querySelectorAll(".bougie").forEach(b=>b.classList.add("allumee"))}
 }
+const perime=e=>{if(!e.target.closest("#resultat")&&!$("resultat").hidden){$("resultat").hidden=true;oublierFilm()}};
+$("form").addEventListener("input",perime);$("form").addEventListener("change",perime);
 $("form").addEventListener("input",rafraichir);$("form").addEventListener("change",rafraichir);
 $("fW").oninput=()=>$("fW").setCustomValidity("");
 $("telecharger").hidden=$("image").hidden=!autonome;
@@ -681,6 +744,7 @@ $("telecharger").onclick=()=>{
   if(d){meta("og:url",new URL("surprise-"+s+".html",d).href);meta("og:image",new URL("apercu-"+s+".jpg",d).href);meta("og:image:width","1200");meta("og:image:height","630")}
   copie.querySelector("title").textContent=titre;
   enregistrer(new Blob(["<!doctype html>\n"+copie.outerHTML],{type:"text/html"}),"surprise-"+s+".html");
+  if(d)montrerEnvoi(new URL("surprise-"+s+".html",d).href);
   $("etat").textContent=d?"Fichier téléchargé. Téléchargez aussi l'image, placez les deux dans le même dossier en ligne, puis envoyez "+new URL("surprise-"+s+".html",d).href:"Fichier téléchargé sans image d'aperçu : indiquez l'adresse https de la page publiée, puis recommencez.";
 };
 /* Image 1200 × 630 affichée par WhatsApp (sans photo, pour garder la surprise) */
@@ -711,28 +775,96 @@ function ouvrirAtelier(){
   if(!rempli){rempli=true;
     for(const k in champs)$(champs[k]).value=C[k]??"";
     $("fM").value=(C.messages||[]).join("\n");$("fD").value=dateLocale(C.date);photos=[...C.photos];musique=C.musique;accord();
-    if(!$("fU").value&&autonome&&location.protocol.startsWith("http"))$("fU").value=location.href.split("#")[0];
+    if(!$("fU").value&&autonome&&location.protocol.startsWith("http"))$("fU").value=location.href.split("#")[0].replace(/\/index\.html$/i,"/");
     allerA(0);
   }
-  $("resultat").hidden=true;$("atelier").hidden=false;vignettes();etatMusique();rafraichir();$("atelier").scrollTop=0;
+  $("resultat").hidden=true;oublierFilm();$("atelier").hidden=false;vignettes();etatMusique();rafraichir();$("atelier").scrollTop=0;
 }
 $("perso").onclick=ouvrirAtelier;
 $("revenir").onclick=()=>{remettre();arreterMusique();fete=false;$("scene").hidden=true;$("son").hidden=true;$("accueil").hidden=false;$("revenir").hidden=true;appliquer();ouvrirAtelier()};
-function fermer(){$("atelier").hidden=true;appliquer()}
+function fermer(){oublierFilm();$("atelier").hidden=true;appliquer()}
 $("fermer").onclick=fermer;
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("atelier").hidden)fermer()});
 $("apercu").onclick=()=>{if(!valider())return;C=nettoyer(lireForm(),medias());fermer();lancer();$("revenir").hidden=false};
 let hashInterne="";
 $("form").onsubmit=e=>{
   e.preventDefault();if(pas<3){$("avancer").click();return}if(!valider())return;C=nettoyer(lireForm(),medias());appliquer();
-  const code=coder(lireForm()),base=$("fU").value.trim().split("#")[0],complet=base?base+"#"+code:"#"+code;
-  hashInterne="#"+code;try{location.hash=code}catch(err){}
-  $("lien").textContent=complet;$("resultat").hidden=false;
+  /* L'aperçu publié n'accepte que des lettres, chiffres et tirets dans l'adresse : il garde l'ancien format */
+  const code=autonome?raccourcir(lireForm()):coder(lireForm()),base=$("fU").value.trim().split("#")[0].replace(/\/index\.html$/i,"/"),complet=base?base+"#"+code:"#"+code;
+  if(!autonome){hashInterne="#"+code;try{location.hash=code}catch(err){}}
+  montrerEnvoi(complet);
   const note=musique.startsWith("data:")||photos.some(x=>x.startsWith("data:"))?" Les photos et la musique ajoutées ne sont pas dans ce lien.":"";
-  const ok=(base?"Lien copié. Envoyez-le à "+C.prenom+".":"Code copié. Ajoutez-le à la fin du lien de votre page.")+note;
+  const ok=(base?"Lien copié. Envoyez-le à "+C.prenom+" avec le message ci-dessous.":"Code copié. Ajoutez-le à la fin du lien de votre page.")+note;
   const non="Sélectionnez le texte ci-dessus pour le copier."+note;
   try{navigator.clipboard.writeText(complet).then(()=>$("etat").textContent=ok,()=>$("etat").textContent=non)}catch(err){$("etat").textContent=non}
 };
+
+/* ---------- Envoi : accroche, message et petite animation ---------- */
+const ACCROCHES={
+ fr:[["🎁 {n}, un colis mystère vient d'arriver pour toi…\n👀 Ouvre-le vite !","🎁 {n}, un colis mystère vient d'arriver pour vous…\n👀 Ouvrez-le vite !"],
+     ["🤫 {n}, tu ne devineras jamais ce qui se cache ici…\n✨ Touche pour découvrir","🤫 {n}, vous ne devinerez jamais ce qui se cache ici…\n✨ Touchez pour découvrir"],
+     ["🎈 {n}, ceci est rien que pour toi !\n🔊 Monte le son et ouvre le lien","🎈 {n}, ceci est rien que pour vous !\n🔊 Montez le son et ouvrez le lien"]],
+ en:[["🎁 {n}, a mystery parcel just arrived for you…\n👀 Open it now!"],["🤫 {n}, you will never guess what is hiding here…\n✨ Tap to find out"],["🎈 {n}, this one is just for you!\n🔊 Turn up the sound and open the link"]]
+};
+const FILM={fr:{titre:"Une surprise pour",appel:["Touche le lien 👇","Touchez le lien 👇"]},en:{titre:"A surprise for",appel:["Tap the link 👇"]}};
+const variante=(l,c)=>l[c.ton==="solennel"&&l[1]?1:0];
+let lienCourant="",video=null,tournage=0;
+const reglages=()=>nettoyer(lireForm(),medias());
+const message=()=>($("fMsg").value.trim()+"\n👇\n"+lienCourant).trim();
+function majEnvoi(){$("envoyer").href="https://wa.me/?text="+encodeURIComponent(message())}
+function accroche(){const c=reglages();$("fMsg").value=variante(ACCROCHES[c.langue][+$("fAc").value],c).replace("{n}",()=>c.prenom);majEnvoi()}
+function oublierFilm(){tournage++;video=null;$("film").hidden=$("partager").hidden=$("garder").hidden=true;$("filmer").disabled=false}
+function montrerEnvoi(lien){lienCourant=lien;$("lien").textContent=lien;$("resultat").hidden=false;$("blocFilm").hidden=!autonome;oublierFilm();accroche()}
+$("fAc").onchange=accroche;$("fMsg").oninput=majEnvoi;
+function copierTexte(texte,ok,non){try{navigator.clipboard.writeText(texte).then(()=>$("etat").textContent=ok,()=>$("etat").textContent=non)}catch(e){$("etat").textContent=non}}
+$("copier").onclick=()=>copierTexte(message(),"Message et lien copiés.","Copie impossible : sélectionnez le lien ci-dessus.");
+/* Dessine l'image de l'animation à l'instant s (en secondes, boucle de 5 s) */
+function imageFilm(g,s,c,col){
+  const pal=PALETTES[c.style],f=g.createRadialGradient(360,260,20,360,360,560);f.addColorStop(0,col.bg1);f.addColorStop(1,col.bg2);g.fillStyle=f;g.fillRect(0,0,720,720);
+  g.save();g.translate(360,380);g.rotate(s*.35);g.globalAlpha=.13;g.fillStyle=col.accent;for(let i=0;i<14;i++){g.rotate(6.2832/14);g.beginPath();g.moveTo(0,0);g.lineTo(520,-55);g.lineTo(520,55);g.fill()}g.restore();
+  const ouvre=Math.max(0,Math.min(1,(s-2.6)/.5))*(s<4.6?1:Math.max(0,(5-s)/.4)),tremble=s<2.6?Math.sin(s*38)*.09*Math.max(0,Math.sin(s*4.8)):0,saut=-Math.abs(Math.sin(s*3.8))*14*(1-ouvre);
+  for(let i=0;i<70;i++){const u=s-2.7-(i%7)*.03;if(u<0||u>2)continue;const a=-3.1416*(.08+.84*((i*.618)%1)),v=260+(i*97)%300,x=360+Math.cos(a)*v*u,y=350+Math.sin(a)*v*u+260*u*u;g.save();g.translate(x,y);g.rotate(i+u*7);g.globalAlpha=Math.min(1,2-u);g.fillStyle=pal[i%pal.length];g.fillRect(-7,-11,14,22);g.restore()}
+  g.save();g.translate(360,532+saut);g.rotate(tremble);
+  if(ouvre){const h=g.createRadialGradient(0,-130,5,0,-130,190);h.addColorStop(0,"rgba(255,245,190,"+.9*ouvre+")");h.addColorStop(1,"rgba(255,220,120,0)");g.fillStyle=h;g.fillRect(-200,-320,400,380)}
+  g.fillStyle=col.accent2;g.fillRect(-120,-115,240,185);g.fillStyle=col.accent;g.fillRect(-27,-115,54,185);
+  g.translate(0,-95*ouvre);g.rotate(-.22*ouvre);g.fillStyle=col.accent2;g.fillRect(-145,-170,290,58);g.fillStyle=col.accent;g.fillRect(-30,-170,60,58);g.strokeStyle=col.accent;g.lineWidth=18;for(const [x,a] of [[-52,.45],[52,-.45]]){g.beginPath();g.ellipse(x,-202,50,28,a,0,6.2832);g.stroke()}
+  g.restore();
+  g.textAlign="center";g.textBaseline="middle";
+  const ecrire=(txt,y,t,coul,fam)=>{do{g.font="700 "+t+"px "+fam;t-=3}while(g.measureText(txt).width>650&&t>20);g.fillStyle=coul;g.fillText(txt,360,y)};
+  ecrire(FILM[c.langue].titre,46,42,col.fg,col.body);ecrire(c.prenom+" 🎁",122,86,col.accent,col.title);
+  const k=1+.06*Math.sin(s*7);g.save();g.translate(360,662);g.scale(k,k);g.fillStyle=col.accent;g.beginPath();g.roundRect?g.roundRect(-220,-42,440,84,42):g.rect(-220,-42,440,84);g.fill();
+  const txt=variante(FILM[c.langue].appel,c);let t=38;do{g.font="700 "+t+"px "+col.body;t-=2}while(g.measureText(txt).width>400);g.fillStyle=col.btn;g.fillText(txt,0,2);g.restore();
+}
+const typeVideo=()=>window.MediaRecorder&&$("film").captureStream?["video/mp4;codecs=avc1.42E01E","video/mp4;codecs=avc1","video/webm;codecs=vp8","video/webm"].find(t=>MediaRecorder.isTypeSupported(t)):undefined;
+$("filmer").onclick=async()=>{
+  oublierFilm();const moi=tournage,c=reglages(),k=$("film"),g=k.getContext("2d");
+  document.documentElement.dataset.style=c.style;const css=getComputedStyle(document.documentElement),v=n=>css.getPropertyValue(n).trim();
+  const col={bg1:v("--bg1"),bg2:v("--bg2"),fg:v("--fg"),accent:v("--accent"),accent2:v("--accent2"),btn:v("--btn-fg"),title:v("--title"),body:v("--body")};
+  $("filmer").disabled=true;k.hidden=false;
+  try{await Promise.all([document.fonts.load("700 90px "+col.title),document.fonts.load("600 40px "+col.body)])}catch(e){}
+  if(moi!==tournage)return;
+  imageFilm(g,0,c,col);const type=typeVideo();let enregistreur=null,flux=null;const morceaux=[];
+  if(type)try{flux=k.captureStream(30);enregistreur=new MediaRecorder(flux,{mimeType:type,videoBitsPerSecond:2500000});enregistreur.ondataavailable=e=>e.data.size&&morceaux.push(e.data);enregistreur.start()}catch(e){enregistreur=null}
+  $("etat").textContent=enregistreur?"Création de l'animation (5 secondes)… Gardez cette page ouverte.":"Ce navigateur ne sait pas créer de vidéo. Voici l'animation à titre d'aperçu.";
+  const debut=performance.now();let cache=false;
+  const pas_=ms=>{
+    if(moi!==tournage){if(enregistreur&&enregistreur.state!=="inactive")enregistreur.stop();flux?.getTracks().forEach(t=>t.stop());return}
+    cache=cache||document.hidden;const s=Math.max(0,(ms-debut)/1000);imageFilm(g,Math.min(s,5),c,col);
+    if(s<5)return requestAnimationFrame(pas_);
+    $("filmer").disabled=false;if(!enregistreur)return;
+    enregistreur.onstop=()=>{flux.getTracks().forEach(t=>t.stop());if(moi!==tournage)return;
+      if(cache){$("etat").textContent="La page a été masquée pendant la création. Recommencez.";return}
+      const mime=type.split(";")[0],ext=mime.endsWith("mp4")?"mp4":"webm";video=new File(morceaux,"surprise-"+slug(c.prenom)+"."+ext,{type:mime});
+      $("garder").hidden=false;$("partager").hidden=!(navigator.canShare&&navigator.canShare({files:[video]}));
+      $("etat").textContent=ext==="mp4"?"Animation prête. Partagez-la avec le message.":"Animation prête au format WebM : WhatsApp peut la traiter comme un document. Sinon, envoyez le message seul."};
+    enregistreur.stop();
+  };
+  requestAnimationFrame(pas_);
+};
+$("partager").onclick=()=>{if(!video)return;
+  try{navigator.clipboard.writeText(message()).catch(()=>{})}catch(e){}
+  navigator.share({files:[video],text:message()}).then(()=>$("etat").textContent="Partagé. Si le texte manque, collez-le : il a été copié si votre navigateur le permet.").catch(e=>{if(e.name!=="AbortError")$("etat").textContent="Partage impossible. Téléchargez l'animation puis joignez-la."})};
+$("garder").onclick=()=>{if(video)enregistrer(video,video.name)};
 
 /* ---------- Application installable et hors connexion (version hébergée) ---------- */
 const enLigne=autonome&&(location.protocol==="https:"||location.hostname==="localhost");
@@ -750,7 +882,7 @@ $("installer").onclick=async()=>{if(!invitation)return;invitation.prompt();await
 /* Priorité : réglages du lien, puis réglages enregistrés dans le fichier, puis CONFIG */
 function demarrer(){
   let f=null;try{f=JSON.parse($("reglages").textContent)}catch(e){}
-  const l=decoder(location.hash),o=l||f;
+  const l=lireLien(location.hash),o=l||f;
   C=nettoyer(o,f&&(!l||l.prenom===f.prenom)?{photos:f.photos||[],musique:f.musique||""}:undefined);$("perso").hidden=!!o;appliquer();
   rempli=false;$("installer").hidden=!!o||!invitation;
   $("astuce").hidden=!(enLigne&&!o&&/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone);

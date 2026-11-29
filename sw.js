@@ -1,7 +1,7 @@
 /* Service worker : permet d'ouvrir la surprise hors connexion.
    Réseau d'abord (pour recevoir les mises à jour), copie locale si le réseau est absent ou trop lent. */
 const PREFIXE = "surprise-anniversaire-";
-const CACHE = PREFIXE + "v4";
+const CACHE = PREFIXE + "v5";
 const BASE = ["./", "index.html", "manifest.webmanifest", "icone-180.png", "icone-192.png", "icone-512.png", "icone-maskable-512.png"];
 
 self.addEventListener("install", e => {

@@ -15,17 +15,18 @@ HTML, CSS et JavaScript, sans bibliothèque externe et sans serveur applicatif.
 - **Messages** : 9 relations, 4 tons, français ou anglais, ou vos propres textes.
 - **3 styles** : élégant et chic, coloré et fun, romantique et doux.
 - **Souvenirs** : jusqu'à 5 photos avec portrait et galerie, musique personnelle.
-- **Partage** : lien personnalisé, fichier complet, image d'aperçu pour WhatsApp, bouton « merci ».
+- **Partage** : lien court, accroche prête à envoyer, animation vidéo, fichier complet, image d'aperçu, bouton « merci ».
+- **Carte d'accueil animée** pour donner envie de toucher.
 - **Compte à rebours** avant l'ouverture.
 - **Formulaire en 4 étapes** avec aperçu en direct.
 - **Application installable**, utilisable hors connexion après une première visite.
 
 ## Mettre en ligne avec GitHub Pages
 
-1. Créez un dépôt public, par exemple `anniversaire`.
+1. Créez un dépôt public, par exemple `Anniversaire-`.
 2. Ajoutez **tous les fichiers** de ce dossier à la racine du dépôt.
 3. Ouvrez **Settings → Pages**, choisissez la branche `main` et le dossier racine, puis enregistrez.
-4. Après quelques minutes, le site est disponible à une adresse de la forme `https://michelkamani202-alt.github.io/anniversaire/`.
+4. Après quelques minutes, le site est disponible à une adresse de la forme `https://michelkamani202-alt.github.io/Anniversaire-/`.
 
 ## Utilisation
 
@@ -35,9 +36,16 @@ HTML, CSS et JavaScript, sans bibliothèque externe et sans serveur applicatif.
 
 | Mode | Contenu | À faire |
 |---|---|---|
-| **Créer le lien** | Réglages seuls | Envoyer le lien |
+| **Créer le lien** | Réglages seuls, lien court | Envoyer le message proposé |
+| **Animation** | Vidéo de 5 s à joindre au message | Créer puis partager l'animation |
 | **Fichier complet** | Réglages, photos et musique | Ajouter `surprise-prenom.html` au dépôt, puis envoyer son adresse |
 | **Image d'aperçu** | Vignette WhatsApp (avec le fichier complet) | Ajouter `apercu-prenom.jpg` au même dossier |
+
+## Le lien court
+
+`…/#Awa~ob4~a45~sPaul` : le prénom, puis uniquement les réglages utiles (`o` options, `a` âge, `s` signature, `m` message, `d` date, `w` WhatsApp). Les anciens liens `#v-…` restent valables.
+
+L'image affichée sous un lien est `apercu.jpg`. Son adresse figure dans les balises `og:image` de `index.html` : **modifiez-la si vous renommez le dépôt**. Pour un titre et une image au nom de la personne, utilisez le fichier complet.
 
 ## Installer l'application
 
@@ -63,6 +71,7 @@ Après une modification, changez le numéro de version `CACHE` dans `sw.js`.
 | `index.html` | L'application complète (styles, script et polices inclus) |
 | `sw.js` | Fonctionnement hors connexion |
 | `manifest.webmanifest`, `icone-*.png` | Installation sur l'écran d'accueil |
+| `apercu.jpg` | Image affichée quand le lien est partagé |
 | `capture-*.jpg` | Images de ce README |
 | `LICENCES-POLICES.txt` | Licences des polices |
 
