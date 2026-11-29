@@ -1103,7 +1103,7 @@ async function deposer(h,lesPhotos,leSon){
   const cle=await crypto.subtle.generateKey({name:"AES-GCM",length:128},true,["encrypt"]),iv=crypto.getRandomValues(new Uint8Array(12));
   const colis=new Blob([iv,await crypto.subtle.encrypt({name:"AES-GCM",iv},cle,clair)]);
   if(colis.size>MAX_COLIS)throw new Error("fichiers trop lourds : 10 Mo au total, choisissez une musique plus courte");
-  const d=new FormData();d.append("file",colis,"surprise.bin");d.append("upload_preset",h.preset);
+  const d=new FormData();d.append("file",colis,"surprise.dat");d.append("upload_preset",h.preset);
   let rep;try{rep=await avecDelai("https://api.cloudinary.com/v1_1/"+h.cloud+"/raw/upload",{method:"POST",body:d},180000,async r=>({ok:r.ok,j:await r.json().catch(()=>({}))}))}catch(e){throw new Error("connexion impossible")}
   if(!rep.ok||!ID_COLIS.test(rep.j.public_id||""))throw new Error(rep.j.error?.message||"réponse inattendue de l'hébergeur");
   return {id:rep.j.public_id,cle:versUrl(new Uint8Array(await crypto.subtle.exportKey("raw",cle)))};
