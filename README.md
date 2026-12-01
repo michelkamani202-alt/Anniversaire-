@@ -97,7 +97,8 @@ Après une modification, changez le numéro de version `CACHE` dans `sw.js`.
 
 | Fichier | Rôle |
 |---|---|
-| `index.html` | L'application complète (styles, script et polices inclus) |
+| `index.html` | L'application (styles et script inclus) |
+| `police-*.woff2` | Les polices d'écriture, chargées après l'affichage pour ouvrir plus vite |
 | `sw.js` | Fonctionnement hors connexion |
 | `hebergement.json` | Envoi des photos et de la musique (vide = désactivé) |
 | `manifest.webmanifest`, `icone-*.png` | Installation sur l'écran d'accueil |
@@ -116,7 +117,7 @@ Après une modification, changez le numéro de version `CACHE` dans `sw.js`.
 
 ## Compatibilité
 
-Navigateurs récents. Le micro et l'installation demandent une adresse `https`. Les photos et la musique envoyées avec le lien demandent une connexion à l'ouverture. La sensibilité du micro varie selon les appareils.
+Vise Chrome 70 et Safari 12 ou plus récents. Sur les téléphones anciens, certains espacements et animations peuvent différer. Opera Mini en mode d'économie extrême n'est pas pris en charge. Le micro et l'installation demandent une adresse `https`. Les photos et la musique envoyées avec le lien demandent une connexion à l'ouverture. La sensibilité du micro varie selon les appareils.
 
 ## Crédits
 
